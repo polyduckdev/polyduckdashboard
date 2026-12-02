@@ -817,6 +817,29 @@
       <p class="text-[10px] text-slate-500 leading-relaxed">Daten: © OpenStreetMap-Mitwirkende (ODbL), Suche über Nominatim und Overpass. Nicht jeder Betrieb ist eingetragen, und fehlt der Website-Eintrag, kann die Firma trotzdem eine Seite haben: vor dem Kontakt kurz bei Google Maps gegenprüfen. Ob eine Website KI nutzt, lässt sich aus dem Browser nicht automatisch lesen, dafür gibt es die Prüfliste je Treffer. Hinweis: Kaltakquise per E-Mail oder Telefon ist in Deutschland nur eingeschränkt erlaubt (UWG §7); ein Brief oder ein persönlicher Besuch ist am sichersten.</p>
     </section>
 
+    <section id="sec-fern" data-hide-bh aria-label="Fernwartung" class="tactical-card rounded-lg p-4 sm:p-5 space-y-4 border-t-2 border-t-teal-400">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 border-b border-borderline pb-3">
+        <div>
+          <h2 class="font-mono text-sm font-bold uppercase tracking-wider text-white flex items-center gap-2"><span class="text-teal-400">//</span> FERNWARTUNG &middot; KI-IMPLEMENT-WERKBANK</h2>
+          <p class="text-xs text-slate-400">Wartungskunden mit Erreichbarkeits-Check, Fernzugriff, Wartungsintervall, Stundenkontingent und Protokoll.</p>
+        </div>
+        <button type="button" id="fw-check-all" class="viewer-ok px-3 py-1.5 text-xs font-mono bg-teal-500/15 text-teal-200 border border-teal-500/40 rounded cursor-pointer">Alle prüfen</button>
+      </div>
+      <div id="fw-kpis" class="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs font-mono"></div>
+      <form id="fw-form" class="grid grid-cols-2 md:grid-cols-12 gap-2 text-xs font-mono" data-need="edit">
+        <div class="col-span-2 md:col-span-3"><label class="block text-slate-400 mb-1" for="fw-name">KUNDE</label><input id="fw-name" required maxlength="80" class="w-full bg-void border border-borderline rounded px-2 py-1.5 text-slate-200 focus:outline-none focus:border-teal-400" placeholder="z. B. NordTech Logistik GmbH"></div>
+        <div class="col-span-2 md:col-span-3"><label class="block text-slate-400 mb-1" for="fw-url">SYSTEM-URL (Erreichbarkeit)</label><input id="fw-url" maxlength="200" class="w-full bg-void border border-borderline rounded px-2 py-1.5 text-slate-200 focus:outline-none focus:border-teal-400" placeholder="https://werkbank.kunde.de"></div>
+        <div class="md:col-span-2"><label class="block text-slate-400 mb-1" for="fw-tool">FERNZUGRIFF</label><select id="fw-tool" class="w-full bg-void border border-borderline rounded px-2 py-1.5 text-slate-200"><option>RustDesk</option><option>AnyDesk</option><option>SSH</option><option>VPN</option><option>Sonstiges</option></select></div>
+        <div class="md:col-span-4 col-span-2"><label class="block text-slate-400 mb-1" for="fw-ref">ID / HOST (kein Passwort!)</label><input id="fw-ref" maxlength="120" class="w-full bg-void border border-borderline rounded px-2 py-1.5 text-slate-200 focus:outline-none focus:border-teal-400" placeholder="z. B. 123 456 789 oder server.kunde.de"></div>
+        <div class="md:col-span-2"><label class="block text-slate-400 mb-1" for="fw-ret">RETAINER €/MONAT</label><input id="fw-ret" type="number" min="0" step="1" value="850" class="w-full bg-void border border-borderline rounded px-2 py-1.5 text-slate-200"></div>
+        <div class="md:col-span-2"><label class="block text-slate-400 mb-1" for="fw-hrs">STUNDEN / MONAT</label><input id="fw-hrs" type="number" min="0" step="0.5" value="4" class="w-full bg-void border border-borderline rounded px-2 py-1.5 text-slate-200"></div>
+        <div class="md:col-span-2"><label class="block text-slate-400 mb-1" for="fw-int">INTERVALL (TAGE)</label><input id="fw-int" type="number" min="1" step="1" value="30" class="w-full bg-void border border-borderline rounded px-2 py-1.5 text-slate-200"></div>
+        <div class="col-span-2 md:col-span-3 flex items-end"><button type="submit" class="w-full px-3 py-1.5 bg-teal-500/20 hover:bg-teal-500/30 text-teal-200 border border-teal-500/40 rounded font-bold cursor-pointer">Wartungskunde anlegen</button></div>
+      </form>
+      <div id="fw-list" class="space-y-2"></div>
+      <p class="text-[10px] text-slate-500 leading-relaxed">Hier landen nur Verwaltungsdaten. Speichere keine Passwörter oder Schlüssel in diesem Dashboard, es liegt unverschlüsselt im Browser. Der Erreichbarkeits-Check prüft aus deinem Browser, ob die URL antwortet (nur ob, nicht was). Interne Systeme hinter VPN erscheinen deshalb als „nicht erreichbar“, solange du nicht verbunden bist. Für echte Überwachung rund um die Uhr nimm zusätzlich ein Monitoring wie Uptime Kuma.</p>
+    </section>
+
     <section id="sec-books" aria-label="Buchhaltung und Steuer" class="tactical-card rounded-lg p-4 sm:p-5 space-y-4 border-t-2 border-t-emerald-400">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-borderline pb-3">
         <div>
@@ -3314,7 +3337,8 @@ Polyduck Tech // KI-Implement-Werkbank`;
         taxRatePercent,
         mindmapNodes,
         payoutDate,
-        books: (typeof booksExport === 'function') ? booksExport() : undefined
+        books: (typeof booksExport === 'function') ? booksExport() : undefined,
+        fern: (typeof fernExport === 'function') ? fernExport() : undefined
       };
       try {
         localStorage.setItem('polyduck_lastbackup_v1', new Date().toISOString());
@@ -3348,6 +3372,7 @@ Polyduck Tech // KI-Implement-Werkbank`;
           if (typeof data.taxRatePercent === 'number') taxRatePercent = data.taxRatePercent;
           if (Array.isArray(data.mindmapNodes)) mindmapNodes = data.mindmapNodes;
           if (data.books && typeof booksImportData === 'function') booksImportData(data.books);
+          if (data.fern && typeof fernImport === 'function') fernImport(data.fern);
           saveState();
           populateParentSelect();
           renderAll();
@@ -3607,6 +3632,96 @@ Polyduck Tech // KI-Implement-Werkbank`;
       $('kf-keyclear').addEventListener('click', function () { $('kf-key').value = ''; try { localStorage.removeItem(GKEY); } catch (e) {} });
       $('kf-more').addEventListener('click', async function () { var b = this; b.disabled = true; try { await searchGoogle(true); } catch (err) { status('Fehler: ' + err.message, 'err'); } finally { b.disabled = false; render(); } });
       srcUi();
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  })();
+  </script>
+
+  <script id="fern-module">
+  (function () {
+    'use strict';
+    var KEY = 'polyduck_fern_v1';
+    var D = [];
+    function $(id) { return document.getElementById(id); }
+    function e_(v) { return (typeof esc === 'function') ? esc(v) : String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function load() { try { var a = JSON.parse(localStorage.getItem(KEY) || '[]'); D = Array.isArray(a) ? a : []; } catch (e) { D = []; } }
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} }
+    function safeUrl(u) {
+      u = String(u || '').trim(); if (!u) return '';
+      if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+      try { var x = new URL(u); return (x.protocol === 'https:' || x.protocol === 'http:') ? x.href : ''; } catch (e) { return ''; }
+    }
+    function today() { return new Date().toISOString().slice(0, 10); }
+    function addDays(d, n) { var x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); }
+    function daysTo(d) { return Math.round((new Date(d + 'T12:00:00') - new Date(today() + 'T12:00:00')) / 86400000); }
+    function de(d) { return d ? d.split('-').reverse().join('.') : '–'; }
+    function fmt(n) { return Number(n || 0).toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: 1 }); }
+    function monthMin(c) {
+      var m = today().slice(0, 7);
+      return (c.log || []).filter(function (l) { return String(l.d).slice(0, 7) === m; }).reduce(function (s, l) { return s + (Number(l.min) || 0); }, 0);
+    }
+    function nextDue(c) { return addDays(c.last || c.created || today(), Number(c.interval) || 30); }
+    function render() {
+      var list = $('fw-list'); if (!list) return;
+      var mrr = 0, over = 0, mins = 0;
+      D.forEach(function (c) { mrr += Number(c.retainer) || 0; mins += monthMin(c); if (daysTo(nextDue(c)) < 0) over++; });
+      $('fw-kpis').innerHTML = [['Wartungskunden', D.length], ['Retainer / Monat', fmt(mrr) + ' €'], ['Überfällig', over], ['Stunden im Monat', fmt(mins / 60) + ' h']].map(function (k) {
+        return '<div class="bg-void border border-borderline rounded p-2"><div class="text-[10px] text-slate-400 uppercase">' + k[0] + '</div><div class="text-base font-bold ' + (k[0] === 'Überfällig' && over ? 'text-rose-300' : 'text-white') + '">' + k[1] + '</div></div>';
+      }).join('');
+      if (!D.length) { list.innerHTML = '<div class="text-xs text-slate-500 font-mono border border-dashed border-borderline rounded p-4 text-center">Noch kein Wartungskunde. Lege oben deinen ersten an.</div>'; return; }
+      list.innerHTML = D.map(function (c) {
+        var due = nextDue(c), dt = daysTo(due), used = monthMin(c) / 60, incl = Number(c.hours) || 0, pct = incl ? Math.min(100, Math.round(used / incl * 100)) : 0;
+        var st = c.status === 'up' ? ['ERREICHBAR', 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'] : c.status === 'down' ? ['NICHT ERREICHBAR', 'bg-rose-500/15 text-rose-300 border-rose-500/30'] : ['UNGEPRÜFT', 'bg-slate-500/15 text-slate-300 border-slate-500/30'];
+        var url = safeUrl(c.url);
+        var dueTxt = dt < 0 ? 'seit ' + (-dt) + ' Tg. überfällig' : dt === 0 ? 'heute fällig' : 'in ' + dt + ' Tg.';
+        var log = (c.log || []).slice().reverse().slice(0, 8).map(function (l) { return '<li>' + e_(de(l.d)) + ' · ' + e_(l.min) + ' Min · ' + e_(l.text) + '</li>'; }).join('') || '<li class="text-slate-500">Noch kein Eintrag.</li>';
+        return '<div class="bg-void border border-borderline rounded p-3" data-fw="' + e_(c.id) + '">' +
+          '<div class="flex flex-wrap items-start justify-between gap-2"><div class="min-w-0"><div class="font-mono text-sm font-bold text-white truncate">' + e_(c.name) + '</div>' +
+          '<div class="text-[11px] text-slate-400">' + e_(c.tool) + (c.ref ? ': ' + e_(c.ref) : '') + ' · ' + e_(fmt(c.retainer)) + ' €/Monat' + (url ? ' · <a class="text-sky-300 underline" target="_blank" rel="noopener noreferrer" href="' + e_(url) + '">System öffnen</a>' : '') + '</div></div>' +
+          '<div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold border ' + st[1] + '">' + st[0] + (c.checked ? ' · ' + e_(new Date(c.checked).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })) : '') + '</span></div></div>' +
+          '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2 text-[11px] font-mono">' +
+          '<div><div class="text-slate-400">Nächste Wartung: <span class="' + (dt < 0 ? 'text-rose-300 font-bold' : 'text-slate-200') + '">' + de(due) + ' (' + dueTxt + ')</span></div><div class="text-slate-500">Letzte: ' + de(c.last) + '</div></div>' +
+          '<div><div class="text-slate-400">Stunden: <span class="text-slate-200">' + fmt(used) + ' / ' + fmt(incl) + ' h</span></div><div class="h-1.5 bg-borderline rounded mt-1"><div class="h-1.5 rounded ' + (used > incl ? 'bg-rose-400' : 'bg-teal-400') + '" style="width:' + (used > incl ? 100 : pct) + '%"></div></div></div></div>' +
+          '<div class="flex flex-wrap gap-1.5 mt-2 text-[11px] font-mono">' +
+          '<button type="button" class="viewer-ok px-2 py-1 border border-teal-500/40 text-teal-200 rounded cursor-pointer" onclick="fwCheck(\'' + e_(c.id) + '\')">Prüfen</button>' +
+          '<button type="button" data-need="edit" class="px-2 py-1 border border-emerald-500/40 text-emerald-300 rounded cursor-pointer" onclick="fwLog(\'' + e_(c.id) + '\')">Wartung eintragen</button>' +
+          '<button type="button" data-need="admin" class="px-2 py-1 border border-rose-500/40 text-rose-300 rounded cursor-pointer" onclick="fwDel(\'' + e_(c.id) + '\')">Löschen</button></div>' +
+          '<ul class="mt-2 text-[11px] text-slate-300 space-y-0.5 font-mono">' + log + '</ul></div>';
+      }).join('');
+      if (typeof applyLocks === 'function') try { applyLocks(); } catch (e) {}
+    }
+    function find(id) { return D.filter(function (c) { return c.id === id; })[0]; }
+    function ping(c) {
+      var url = safeUrl(c.url);
+      if (!url) { c.status = ''; return Promise.resolve(); }
+      var ctl = new AbortController(), tm = setTimeout(function () { ctl.abort(); }, 7000);
+      return fetch(url, { mode: 'no-cors', cache: 'no-store', signal: ctl.signal }).then(function () { c.status = 'up'; }, function () { c.status = 'down'; }).then(function () { clearTimeout(tm); c.checked = new Date().toISOString(); });
+    }
+    window.fwCheck = function (id) { var c = find(id); if (!c) return; if (!safeUrl(c.url)) { if (typeof showToast === 'function') showToast('Keine System-URL hinterlegt.', 'amber'); return; } ping(c).then(function () { save(); render(); }); };
+    window.fwLog = function (id) {
+      var c = find(id); if (!c) return;
+      var m = window.prompt('Wie viele Minuten hat die Wartung gedauert?', '30'); if (m === null) return;
+      var min = Math.max(0, Math.round(Number(String(m).replace(',', '.')) || 0)); if (!min) return;
+      var t = window.prompt('Was wurde gemacht? (kurz)', 'Updates und Backup geprüft'); if (t === null) return;
+      c.log = c.log || []; c.log.push({ d: today(), min: min, text: String(t).trim().slice(0, 200) || 'Wartung' });
+      c.last = today(); save(); render();
+      if (typeof showToast === 'function') showToast('Wartung bei ' + c.name + ' eingetragen (' + min + ' Min).', 'emerald');
+    };
+    window.fwDel = function (id) { var c = find(id); if (!c || !window.confirm('„' + c.name + '“ wirklich löschen?')) return; D = D.filter(function (x) { return x.id !== id; }); save(); render(); };
+    window.fernExport = function () { return JSON.parse(JSON.stringify(D)); };
+    window.fernImport = function (a) { if (Array.isArray(a)) { D = a; save(); render(); } };
+    function init() {
+      if (!$('fw-form')) return;
+      load();
+      $('fw-form').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var url = $('fw-url').value.trim();
+        if (url && !safeUrl(url)) { if (typeof showToast === 'function') showToast('URL ungültig.', 'amber'); return; }
+        D.unshift({ id: 'fw-' + Date.now(), name: $('fw-name').value.trim().slice(0, 80), url: url ? safeUrl(url) : '', tool: $('fw-tool').value, ref: $('fw-ref').value.trim().slice(0, 120), retainer: Number($('fw-ret').value) || 0, hours: Number($('fw-hrs').value) || 0, interval: Math.max(1, Number($('fw-int').value) || 30), created: today(), last: '', log: [], status: '', checked: '' });
+        save(); this.reset(); $('fw-ret').value = 850; $('fw-hrs').value = 4; $('fw-int').value = 30; render();
+      });
+      $('fw-check-all').addEventListener('click', function () { Promise.all(D.map(ping)).then(function () { save(); render(); }); });
+      render();
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   })();
