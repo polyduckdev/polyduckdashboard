@@ -4002,6 +4002,7 @@ input::placeholder,textarea::placeholder{color:#9ca3af}
       document.documentElement.style.fontSize = (Number(uiPrefs.size) || 100) + '%';
       document.body.dataset.motion = uiPrefs.motion === 'off' ? 'off' : 'on';
       document.body.dataset.flagship = uiPrefs.flagship === 'on' ? 'on' : 'off';
+      if (typeof renderProjects === 'function' && typeof projects !== 'undefined') { try { renderProjects(); } catch (e) {} }
       document.querySelectorAll('[data-flagship-btn]').forEach(b => b.classList.toggle('on', b.dataset.flagshipBtn === uiPrefs.flagship));
       const set = (sel, fn) => document.querySelectorAll(sel).forEach(fn);
       const vol = document.getElementById('ui-vol');
@@ -4774,9 +4775,15 @@ input::placeholder,textarea::placeholder{color:#9ca3af}
 
     function renderProjects() {
       const container = document.getElementById('projects-container');
-      const filtered = currentFilter === 'ALL'
+      let filtered = currentFilter === 'ALL'
         ? projects
         : projects.filter(p => p.status === currentFilter);
+
+      // Die Flagship-Karte ist die Werkbank-Karte: Projektkarte dann nicht doppelt zeigen
+      if (currentView === 'GRID' && document.body.dataset.flagship === 'on') {
+        const rest = filtered.filter(p => p.id !== 'ai-impl');
+        if (rest.length) filtered = rest;
+      }
 
       if (currentView === 'GRID') {
         container.className = 'grid grid-cols-1 lg:grid-cols-3 gap-5';
