@@ -293,6 +293,13 @@
     body[data-theme] .bg-rose-500,body[data-theme] .bg-crimsonNeon{color:#fff!important}
     body[data-theme] .bg-indigo-600{background-color:var(--a3)!important}
 
+
+    /* UI-Einstellungen: Segment-Buttons, Bewegung aus */
+    .ui-seg{padding:6px 12px;border-radius:8px;font-size:12px;font-family:'JetBrains Mono',monospace;cursor:pointer;background:var(--steel,#181d26);color:var(--t3,#94a3b8);border:1px solid var(--line,#232a36)}
+    .ui-seg:hover{color:var(--text,#e2e8f0)}
+    .ui-seg.on{background:var(--a1,#10b981)!important;color:var(--on,#04130c)!important;border-color:var(--a1,#10b981)!important;font-weight:700}
+    body[data-motion="off"] *, body[data-motion="off"] *::before, body[data-motion="off"] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+    kbd.ui-kbd{display:inline-block;min-width:20px;text-align:center;padding:1px 6px;border-radius:5px;background:var(--steel,#181d26);border:1px solid var(--line,#232a36);color:var(--text,#e2e8f0);font-family:'JetBrains Mono',monospace;font-size:11px}
   </style>
 </head>
 <body data-theme="obsidian-neu" data-mode="dark" class="min-h-screen font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
@@ -947,7 +954,7 @@
 
   <!-- MODAL: UI SETTINGS, BACKUP & THEME SELECTOR -->
   <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="modal-panel bg-obsidian border border-violet-500/40 rounded-2xl max-w-2xl w-full p-6 space-y-5 shadow-2xl">
+    <div class="modal-panel bg-obsidian border border-violet-500/40 rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 space-y-5 shadow-2xl">
       <div class="flex items-center justify-between border-b border-borderline pb-3">
         <div>
           <span class="text-[10px] font-mono uppercase text-violet-400 tracking-widest">SYSTEM APPEARANCE // THEMES &amp; BACKUPS</span>
@@ -1005,6 +1012,63 @@
         </button>
       </div>
 
+
+      <!-- Sound & Bedienung -->
+      <div class="bg-void/90 border border-borderline rounded-xl p-3.5 space-y-4 text-xs font-mono">
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-3">
+            <span class="text-slate-300 uppercase tracking-wider">SOUND</span>
+            <button type="button" onclick="toggleSoundEffects()" id="sound-toggle-btn2" class="ui-seg"><span id="sound-toggle-label2">UI-Sounds: AN</span></button>
+          </div>
+          <div class="flex items-center gap-3">
+            <label for="ui-vol" class="text-slate-400 w-24 shrink-0">LAUTSTÄRKE</label>
+            <input id="ui-vol" type="range" min="0" max="100" step="5" value="60" oninput="setUiPref('vol', this.value)" onchange="previewSound('tap')" class="flex-1 min-w-0" />
+            <span id="ui-vol-val" class="text-slate-300 w-10 text-right">60%</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-slate-400 w-24 shrink-0">KLANGSTIL</span>
+            <button type="button" class="ui-seg" data-pack="soft" onclick="setUiPref('pack','soft')">Soft</button><button type="button" class="ui-seg" data-pack="clear" onclick="setUiPref('pack','clear')">Klar</button><button type="button" class="ui-seg" data-pack="retro" onclick="setUiPref('pack','retro')">Retro 8-Bit</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-slate-400 w-24 shrink-0">EREIGNISSE</span>
+            <div class="flex flex-wrap gap-x-3 gap-y-2">
+              <span class="inline-flex gap-1"><button type="button" class="ui-seg" data-ev="tap" onclick="toggleUiEvent('tap')">Klick</button><button type="button" class="ui-seg" onclick="previewSound('tap')" title="Anhören" aria-label="Klick anhören">&#9654;</button></span>
+              <span class="inline-flex gap-1"><button type="button" class="ui-seg" data-ev="check" onclick="toggleUiEvent('check')">Abhaken</button><button type="button" class="ui-seg" onclick="previewSound('check')" title="Anhören" aria-label="Abhaken anhören">&#9654;</button></span>
+              <span class="inline-flex gap-1"><button type="button" class="ui-seg" data-ev="cash" onclick="toggleUiEvent('cash')">Erfolg</button><button type="button" class="ui-seg" onclick="previewSound('cash')" title="Anhören" aria-label="Erfolg anhören">&#9654;</button></span>
+              <span class="inline-flex gap-1"><button type="button" class="ui-seg" data-ev="toast" onclick="toggleUiEvent('toast')">Hinweise</button><button type="button" class="ui-seg" onclick="previewSound('toast')" title="Anhören" aria-label="Hinweise anhören">&#9654;</button></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2.5 pt-3 border-t border-borderline">
+          <span class="text-slate-300 uppercase tracking-wider">BEDIENUNG</span>
+          <div class="flex items-center gap-3">
+            <label for="ui-size" class="text-slate-400 w-24 shrink-0">UI-GRÖSSE</label>
+            <input id="ui-size" type="range" min="85" max="125" step="5" value="100" oninput="setUiPref('size', this.value)" class="flex-1 min-w-0" />
+            <span id="ui-size-val" class="text-slate-300 w-10 text-right">100%</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-slate-400 w-24 shrink-0">ANIMATIONEN</span>
+            <button type="button" class="ui-seg" data-motion="on" onclick="setUiPref('motion','on')">An</button><button type="button" class="ui-seg" data-motion="off" onclick="setUiPref('motion','off')">Aus (ruhig)</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-slate-400 w-24 shrink-0">VIBRATION</span>
+            <button type="button" class="ui-seg" data-haptics="on" onclick="setUiPref('haptics','on')">An</button><button type="button" class="ui-seg" data-haptics="off" onclick="setUiPref('haptics','off')">Aus</button>
+            <span class="text-slate-500">(nur Handy)</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-slate-400 w-24 shrink-0">TASTENKÜRZEL</span>
+            <button type="button" class="ui-seg" data-shortcuts="on" onclick="setUiPref('shortcuts','on')">An</button><button type="button" class="ui-seg" data-shortcuts="off" onclick="setUiPref('shortcuts','off')">Aus</button>
+          </div>
+          <div class="text-slate-400 leading-loose">
+            <kbd class="ui-kbd">N</kbd> Neues Projekt &nbsp; <kbd class="ui-kbd">B</kbd> B2B-Angebot &nbsp; <kbd class="ui-kbd">S</kbd> Einstellungen &nbsp; <kbd class="ui-kbd">M</kbd> Sound an/aus &nbsp; <kbd class="ui-kbd">D</kbd> Dark/Light &nbsp; <kbd class="ui-kbd">Esc</kbd> Schließen
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-borderline flex justify-end">
+          <button type="button" onclick="resetUiPrefs()" class="ui-seg">Sound &amp; Bedienung zurücksetzen</button>
+        </div>
+      </div>
       <!-- Display Preferences, Sample Data & Backups -->
       <div class="bg-void/90 border border-borderline rounded-xl p-3.5 space-y-3 text-xs font-mono">
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -1461,66 +1525,148 @@
     let audioCtx = null;
     const animatedValues = {};
 
-    function playUiSound(type = 'tap') {
-      if (!soundEnabled) return;
+    const UI_PREFS_KEY = 'polyduck_ui_v1';
+    const UI_DEFAULTS = {
+      on: true, vol: 60, pack: 'soft',
+      ev: { tap: true, pop: true, check: true, cash: true, toast: false },
+      size: 100, motion: 'on', haptics: 'on', shortcuts: 'on'
+    };
+    let uiPrefs = JSON.parse(JSON.stringify(UI_DEFAULTS));
+    const SOUND_PACKS = {
+      soft:  { wave: 'sine',     pitch: 1,    gain: 1 },
+      clear: { wave: 'triangle', pitch: 1.25, gain: 1.15 },
+      retro: { wave: 'square',   pitch: 1,    gain: 0.45 }
+    };
+    const SOUND_SHAPES = {
+      tap:   { seq: [[500, 0]], dur: 0.045, g: 0.025 },
+      pop:   { seq: [[420, 0], [640, 0.07]], dur: 0.09, g: 0.045 },
+      check: { seq: [[580, 0], [920, 0.09]], dur: 0.12, g: 0.05 },
+      cash:  { seq: [[523.25, 0], [659.25, 0.06], [1046.5, 0.12]], dur: 0.3, g: 0.065 },
+      toast: { seq: [[700, 0], [520, 0.08]], dur: 0.16, g: 0.03 }
+    };
+
+    function saveUiPrefs() {
+      try { localStorage.setItem(UI_PREFS_KEY, JSON.stringify(uiPrefs)); } catch (e) {}
+    }
+
+    function loadUiPrefs() {
+      let reduce = false;
+      try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+      uiPrefs.motion = reduce ? 'off' : 'on';
+      try {
+        const raw = JSON.parse(localStorage.getItem(UI_PREFS_KEY) || 'null');
+        if (raw && typeof raw === 'object') {
+          uiPrefs = { ...uiPrefs, ...raw, ev: { ...UI_DEFAULTS.ev, ...(raw.ev || {}) } };
+        }
+      } catch (e) {}
+      applyUiPrefs();
+    }
+
+    function applyUiPrefs() {
+      soundEnabled = uiPrefs.on !== false;
+      document.documentElement.style.fontSize = (Number(uiPrefs.size) || 100) + '%';
+      document.body.dataset.motion = uiPrefs.motion === 'off' ? 'off' : 'on';
+      const set = (sel, fn) => document.querySelectorAll(sel).forEach(fn);
+      const vol = document.getElementById('ui-vol');
+      if (vol) vol.value = uiPrefs.vol;
+      const volVal = document.getElementById('ui-vol-val');
+      if (volVal) volVal.textContent = uiPrefs.vol + '%';
+      const size = document.getElementById('ui-size');
+      if (size) size.value = uiPrefs.size;
+      const sizeVal = document.getElementById('ui-size-val');
+      if (sizeVal) sizeVal.textContent = uiPrefs.size + '%';
+      set('[data-pack]', b => b.classList.toggle('on', b.dataset.pack === uiPrefs.pack));
+      set('[data-motion]', b => b.classList.toggle('on', b.dataset.motion === uiPrefs.motion));
+      set('[data-haptics]', b => b.classList.toggle('on', b.dataset.haptics === uiPrefs.haptics));
+      set('[data-shortcuts]', b => b.classList.toggle('on', b.dataset.shortcuts === uiPrefs.shortcuts));
+      set('[data-ev]', b => b.classList.toggle('on', uiPrefs.ev[b.dataset.ev] !== false));
+      const label = soundEnabled ? 'UI-Sounds: AN' : 'UI-Sounds: AUS';
+      ['sound-toggle-label', 'sound-toggle-label2'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = label; });
+      const dot = document.getElementById('sound-status-dot');
+      if (dot) dot.className = soundEnabled ? 'w-2 h-2 rounded-full bg-cyan-400' : 'w-2 h-2 rounded-full bg-slate-500';
+      const b2 = document.getElementById('sound-toggle-btn2');
+      if (b2) b2.classList.toggle('on', soundEnabled);
+    }
+
+    function setUiPref(key, value) {
+      if (key === 'vol' || key === 'size') value = Number(value);
+      uiPrefs[key] = value;
+      saveUiPrefs();
+      applyUiPrefs();
+      if (key === 'pack') previewSound('check');
+    }
+
+    function toggleUiEvent(ev) {
+      uiPrefs.ev[ev] = uiPrefs.ev[ev] === false;
+      saveUiPrefs();
+      applyUiPrefs();
+      if (uiPrefs.ev[ev]) previewSound(ev);
+    }
+
+    function previewSound(type) { playUiSound(type, true); }
+
+    function resetUiPrefs() {
+      uiPrefs = JSON.parse(JSON.stringify(UI_DEFAULTS));
+      saveUiPrefs();
+      applyUiPrefs();
+      showToast('Sound & Bedienung zurückgesetzt.', 'violet');
+    }
+
+    function playUiSound(type = 'tap', force = false) {
+      if (!force && uiPrefs.haptics !== 'off' && navigator.vibrate && (type === 'check' || type === 'cash') && uiPrefs.ev[type] !== false) {
+        try { navigator.vibrate(type === 'cash' ? [12, 40, 12] : 10); } catch (e) {}
+      }
+      if (!soundEnabled && !force) return;
+      if (!force && uiPrefs.ev[type] === false) return;
+      const vol = (Number(uiPrefs.vol) || 0) / 100;
+      if (vol <= 0) return;
       try {
         if (!audioCtx) {
-          const AudioContext = window.AudioContext || window.webkitAudioContext;
-          if (!AudioContext) return;
-          audioCtx = new AudioContext();
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          audioCtx = new AC();
         }
         if (audioCtx.state === 'suspended') audioCtx.resume();
-
+        const pack = SOUND_PACKS[uiPrefs.pack] || SOUND_PACKS.soft;
+        const shape = SOUND_SHAPES[type] || SOUND_SHAPES.tap;
         const now = audioCtx.currentTime;
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.connect(gain);
         gain.connect(audioCtx.destination);
-
-        if (type === 'check') {
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(580, now);
-          osc.frequency.exponentialRampToValueAtTime(920, now + 0.09);
-          gain.gain.setValueAtTime(0.05, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-          osc.start(now);
-          osc.stop(now + 0.12);
-        } else if (type === 'cash') {
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(523.25, now);
-          osc.frequency.setValueAtTime(659.25, now + 0.06);
-          osc.frequency.setValueAtTime(1046.5, now + 0.12);
-          gain.gain.setValueAtTime(0.065, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-          osc.start(now);
-          osc.stop(now + 0.3);
-        } else if (type === 'pop') {
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(420, now);
-          osc.frequency.exponentialRampToValueAtTime(640, now + 0.07);
-          gain.gain.setValueAtTime(0.045, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-          osc.start(now);
-          osc.stop(now + 0.09);
-        } else {
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(500, now);
-          gain.gain.setValueAtTime(0.025, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
-          osc.start(now);
-          osc.stop(now + 0.045);
-        }
+        osc.type = pack.wave;
+        shape.seq.forEach(([f, t]) => osc.frequency.setValueAtTime(f * pack.pitch, now + t));
+        gain.gain.setValueAtTime(Math.max(0.0005, shape.g * pack.gain * vol * 2), now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + shape.dur);
+        osc.start(now);
+        osc.stop(now + shape.dur + 0.02);
       } catch (e) {}
     }
 
     function toggleSoundEffects() {
-      soundEnabled = !soundEnabled;
-      const label = document.getElementById('sound-toggle-label');
-      const dot = document.getElementById('sound-status-dot');
-      if (label) label.textContent = soundEnabled ? 'UI-Sounds: AN' : 'UI-Sounds: AUS';
-      if (dot) dot.className = soundEnabled ? 'w-2 h-2 rounded-full bg-cyan-400' : 'w-2 h-2 rounded-full bg-slate-500';
+      uiPrefs.on = !(uiPrefs.on !== false);
+      saveUiPrefs();
+      applyUiPrefs();
       if (soundEnabled) playUiSound('cash');
     }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.fixed.inset-0.z-50:not(.hidden)').forEach(m => m.classList.add('hidden'));
+        return;
+      }
+      if (uiPrefs.shortcuts === 'off') return;
+      const el = document.activeElement;
+      if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
+      if (document.querySelector('.fixed.inset-0.z-50:not(.hidden)')) return;
+      const k = e.key.toLowerCase();
+      if (k === 'n') { e.preventDefault(); playUiSound('pop'); openNewProjectModal(); }
+      else if (k === 'b') { e.preventDefault(); playUiSound('tap'); openProposalModal(); }
+      else if (k === 's') { e.preventDefault(); playUiSound('tap'); openSettingsModal(); }
+      else if (k === 'm') { toggleSoundEffects(); }
+      else if (k === 'd') { setThemeMode(currentMode === 'light' ? 'dark' : 'light'); }
+    });
 
     function animateNumber(elementId, targetValue, prefix = '€', suffix = '') {
       const el = document.getElementById(elementId);
@@ -1669,6 +1815,7 @@
         violet: 'border-violet-500/50 bg-obsidian/95 text-violet-300 shadow-[0_0_20px_rgba(139,92,246,0.2)]'
       }[tone] || 'border-emerald-500/50 bg-obsidian/95 text-emerald-300';
 
+      playUiSound('toast');
       const toast = document.createElement('div');
       toast.style.opacity = '0';
       toast.style.transform = 'translateY(10px) scale(0.97)';
@@ -3016,6 +3163,7 @@ Polyduck Tech // KI-Implement-Werkbank`;
       loadState();
       loadMindmap();
       initChart();
+      loadUiPrefs();
       loadSavedTheme();
       loadSavedLanguage();
       startCountdown();
