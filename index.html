@@ -3043,10 +3043,10 @@ input::placeholder,textarea::placeholder{color:#9ca3af}
         <div class="col-span-2 md:col-span-2 flex items-end"><button type="submit" id="kf-go" class="w-full px-3 py-1.5 bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-500/40 rounded font-bold cursor-pointer">Suchen</button></div>
       </form>
       <div class="grid grid-cols-2 md:grid-cols-12 gap-2 text-xs font-mono">
-        <div class="col-span-2 md:col-span-3"><label class="block text-slate-400 mb-1" for="kf-src">QUELLE</label><select id="kf-src" class="w-full bg-void border border-borderline rounded px-2 py-1.5 text-slate-200"><option value="osm">OpenStreetMap (gratis)</option><option value="google">Google Maps (API-Schlüssel)</option></select></div>
+        <div class="col-span-2 md:col-span-3"><label class="block text-slate-400 mb-1" for="kf-src">QUELLE</label><select id="kf-src" class="w-full bg-void border border-borderline rounded px-2 py-1.5 text-slate-200"><option value="osm">OpenStreetMap (gratis)</option><option value="google">Google Maps (API-Schlüssel)</option><option value="both">OSM + Google kombiniert</option></select></div>
         <div id="kf-keybox" class="col-span-2 md:col-span-9 hidden"><label class="block text-slate-400 mb-1" for="kf-key">GOOGLE API-SCHLÜSSEL (Places API New) &middot; wird nur in diesem Browser gespeichert</label><div class="flex gap-2"><input id="kf-key" type="password" autocomplete="off" placeholder="AIza…" class="flex-1 bg-void border border-borderline rounded px-2 py-1.5 text-slate-200 focus:outline-none focus:border-sky-400"><button type="button" id="kf-keyclear" class="px-2 py-1.5 border border-borderline rounded text-slate-300 cursor-pointer">Löschen</button></div></div>
       </div>
-      <div id="kf-keyhelp" class="hidden text-[11px] text-slate-400 leading-relaxed border border-borderline rounded p-2">Google kostet pro Anfrage (Website und Telefon zählen zur teureren Preisstufe, es gibt ein kostenloses Monatskontingent, aktuelle Preise bei Google prüfen). Lege in der Google Cloud Console ein Budget-Limit und ein Kontingent an und beschränke den Schlüssel auf die Places API. Ein unbeschränkter Schlüssel im Browser kann von anderen missbraucht werden: öffne das Dashboard nicht öffentlich mit Schlüssel. Pro Suche kommen bis zu 20 Treffer, „Mehr laden“ holt die nächsten (bis 60).</div>
+      <div id="kf-keyhelp" class="hidden text-[11px] text-slate-400 leading-relaxed border border-borderline rounded p-2">Google kostet pro Anfrage (Website und Telefon zählen zur teureren Preisstufe, es gibt ein kostenloses Monatskontingent, aktuelle Preise bei Google prüfen). Lege in der Google Cloud Console ein Budget-Limit und ein Kontingent an und beschränke den Schlüssel auf die Places API. Ein unbeschränkter Schlüssel im Browser kann von anderen missbraucht werden: öffne das Dashboard nicht öffentlich mit Schlüssel. Eine einzelne Branche liefert bis zu 20 Treffer, „Mehr laden“ holt weitere (bis 60). Bei „Alle Branchen“ laufen 10 Suchen parallel (also 10 Anfragen pro Klick, bis zu 200 Treffer). „OSM + Google kombiniert“ mischt beide Quellen ohne Doppelte.</div>
       <div id="kf-status" class="text-xs text-slate-400 font-mono" role="status"></div>
       <div id="kf-results" class="space-y-2"></div>
       <div class="flex flex-wrap gap-2 text-xs font-mono"><button type="button" onclick="kfExport()" class="px-3 py-1.5 bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 rounded cursor-pointer">Kontakte als CSV exportieren</button><button type="button" onclick="kfCopyMails()" class="px-3 py-1.5 bg-sky-500/15 text-sky-200 border border-sky-500/40 rounded cursor-pointer">E-Mails kopieren</button></div>
@@ -5804,6 +5804,22 @@ Polyduck Tech // KI-Implement-Werkbank`;
       try { localStorage.setItem(GKEY, key); } catch (e) {}
       var city = $('kf-city').value.trim();
       if (!more) { gQuery = ($('kf-branch').value ? (GTERMS[$('kf-branch').value] || $('kf-branch').value) : '') + ' in ' + city; gTok = ''; found = []; }
+      var allB = !more && $('kf-branch').value === 'Alle Branchen';
+      if (allB) {
+        var terms = Object.keys(GTERMS).filter(function (k) { return k !== 'Alle Branchen'; }).map(function (k) { return GTERMS[k]; });
+        status('Google wird abgefragt: ' + terms.length + ' Branchen parallel …');
+        var hdr = { 'Content-Type': 'application/json', 'X-Goog-Api-Key': key, 'X-Goog-FieldMask': 'places.id,places.displayName,places.formattedAddress,places.websiteUri,places.nationalPhoneNumber,places.rating,places.userRatingCount,places.googleMapsUri,places.primaryTypeDisplayName,places.businessStatus' };
+        var res = await Promise.all(terms.map(function (tm) {
+          return fetch('https://places.googleapis.com/v1/places:searchText', { method: 'POST', headers: hdr, body: JSON.stringify({ textQuery: tm + ' in ' + city, languageCode: 'de', regionCode: 'DE', pageSize: 20 }) })
+            .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j.error && j.error.message) || r.status); return j; }); });
+        }));
+        var seenA = {};
+        res.forEach(function (j) { (j.places || []).map(parseG).forEach(function (x) { if (x.name && !x.closed && !seenA[x.id]) { seenA[x.id] = 1; found.push(x); } }); });
+        gTok = '';
+        status(found.length + ' Unternehmen bei Google gefunden, davon ' + found.filter(function (x) { return !x.web; }).length + ' ohne Website.');
+        var mb2 = $('kf-more'); if (mb2) mb2.classList.add('hidden');
+        return;
+      }
       var body = { textQuery: gQuery, languageCode: 'de', regionCode: 'DE', pageSize: 20 };
       if (more && gTok) body.pageToken = gTok;
       status('Google Maps wird abgefragt …');
@@ -5828,7 +5844,9 @@ Polyduck Tech // KI-Implement-Werkbank`;
       var btn = $('kf-go'); btn.disabled = true; found = []; render();
       var mb0 = $('kf-more'); if (mb0) mb0.classList.add('hidden');
       try {
-        if ($('kf-src').value === 'google') { await searchGoogle(false); return; }
+        var srcV = $('kf-src').value;
+        if (srcV === 'google') { await searchGoogle(false); return; }
+        if (srcV === 'both') { try { await searchGoogle(false); } catch (ge) { status('Google-Fehler: ' + ge.message + ' (weiter mit OpenStreetMap)', 'err'); } }
         status('Ort wird gesucht …');
         var g = await tfetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(city), {}, 15000);
         if (!g.ok) throw new Error('Ortssuche fehlgeschlagen (' + g.status + ')');
@@ -5836,21 +5854,29 @@ Polyduck Tech // KI-Implement-Werkbank`;
         if (!gj.length) { status('Ort nicht gefunden.', 'err'); return; }
         var lat = gj[0].lat, lon = gj[0].lon, rad = Number($('kf-radius').value) || 5000;
         var tags = BRANCHES[$('kf-branch').value] || Object.keys(BRANCHES).reduce(function (a, k) { return a.concat(BRANCHES[k]); }, []);
-        var q = '[out:json][timeout:20];(' + tags.map(function (t) { var kv = t.split('='); return 'nwr["' + kv[0] + '"="' + kv[1] + '"]["name"](around:' + rad + ',' + lat + ',' + lon + ');'; }).join('') + ');out center tags 500;';
+        var grp = {};
+        tags.forEach(function (t) { var kv = t.split('='); (grp[kv[0]] = grp[kv[0]] || []).push(kv[1]); });
+        var q = '[out:json][timeout:25];(' + Object.keys(grp).map(function (k) { return 'nwr["' + k + '"~"^(' + grp[k].join('|') + ')$"]["name"](around:' + rad + ',' + lat + ',' + lon + ');'; }).join('') + ');out center tags 500;';
         var MIRRORS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
-        var j = null, lastErr = '';
-        for (var mi = 0; mi < MIRRORS.length && !j; mi++) {
-          status('Unternehmen werden geladen … (Server ' + (mi + 1) + ' von ' + MIRRORS.length + ', bis zu 25 s)');
-          try {
-            var r = await tfetch(MIRRORS[mi], { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }, 25000);
-            if (!r.ok) { lastErr = 'Status ' + r.status; continue; }
-            var txt = await r.text();
-            try { j = JSON.parse(txt); } catch (pe) { lastErr = 'Server überlastet'; }
-          } catch (fe) { lastErr = fe && fe.name === 'AbortError' ? 'Zeitüberschreitung' : (fe && fe.message) || 'Verbindung fehlgeschlagen'; }
-        }
-        if (!j) throw new Error('Alle Overpass-Server haben nicht geantwortet (' + lastErr + '). Kleineren Radius wählen oder in einer Minute nochmal versuchen');
+        var t0 = Date.now(), tick = setInterval(function () { status('Unternehmen werden geladen … ' + Math.round((Date.now() - t0) / 1000) + ' s (3 Server parallel, max. 30 s)'); }, 1000);
+        var ctls = [], j = null, lastErr = '';
+        try {
+          j = await Promise.any(MIRRORS.map(function (m, idx) {
+            var ctl = new AbortController(); ctls[idx] = ctl;
+            var tm = setTimeout(function () { ctl.abort(); }, 30000);
+            return fetch(m, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctl.signal })
+              .then(function (r) { if (!r.ok) throw new Error('Status ' + r.status); return r.text(); })
+              .then(function (txt) { return JSON.parse(txt); })
+              .finally(function () { clearTimeout(tm); });
+          }));
+          ctls.forEach(function (c) { try { c.abort(); } catch (e) {} });
+        } catch (fe) {
+          lastErr = (fe && fe.errors && fe.errors[0] && (fe.errors[0].name === 'AbortError' ? 'Zeitüberschreitung' : fe.errors[0].message)) || 'Verbindung fehlgeschlagen';
+        } finally { clearInterval(tick); }
+        if (!j) throw new Error('Kein Overpass-Server hat geantwortet (' + lastErr + '). Kleineren Radius oder eine einzelne Branche wählen, oder in einer Minute nochmal versuchen');
         var seen = {};
-        found = (j.elements || []).map(parse).filter(function (x) { if (!x.name || seen[x.id]) return false; seen[x.id] = 1; return true; });
+        var names = {}; found.forEach(function (x) { names[x.name.toLowerCase()] = 1; });
+        found = found.concat((j.elements || []).map(parse).filter(function (x) { if (!x.name || seen[x.id] || names[x.name.toLowerCase()]) return false; seen[x.id] = 1; return true; }));
         var nw = found.filter(function (x) { return !x.web; }).length;
         status(found.length + ' Unternehmen gefunden, davon ' + nw + ' ohne eingetragene Website.');
         if (!found.length) status('Keine Treffer. Größeren Radius oder andere Branche probieren.');
@@ -5875,7 +5901,7 @@ Polyduck Tech // KI-Implement-Werkbank`;
     };
     window.kfSearch = search; window.kfSelfTest = function (els) { found = els.map(parse); render(); };
     function srcUi() {
-      var g = $('kf-src').value === 'google';
+      var g = $('kf-src').value !== 'osm';
       $('kf-keybox').classList.toggle('hidden', !g); $('kf-keyhelp').classList.toggle('hidden', !g);
     }
     function init() {
