@@ -3476,7 +3476,7 @@ Polyduck Tech // KI-Implement-Werkbank`;
       var f = $('kf-filter').value;
       return found.filter(function (r) { return f === 'all' || (f === 'none' ? !r.web : !!r.web); }).sort(function (a, b) { return score(b) - score(a); });
     }
-    function csvCell(v) { v = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }
+    function csvCell(v) { v = String(v == null ? '' : v); if (/^[=@\t\r]|^[-+](?![\d ])/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }
     window.kfExport = function () {
       var rows = visible(); if (!rows.length) { status('Nichts zu exportieren.', 'err'); return; }
       var head = ['Name', 'Branche', 'Adresse', 'Telefon', 'E-Mail', 'Website', 'Google Maps', 'Bewertung', 'Bewertungen', 'Score'];
