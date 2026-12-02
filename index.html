@@ -793,6 +793,23 @@
 
     <!-- 4. INTERACTIVE MINDMAP & KNOWLEDGE GRAPH PREVIEW -->
     <!-- ===== BUCHHALTUNG & STEUER ===== -->
+    <section id="sec-finder" data-hide-bh aria-label="Kunden-Finder" class="tactical-card rounded-lg p-4 sm:p-5 space-y-4 border-t-2 border-t-sky-400">
+      <div class="border-b border-borderline pb-3">
+        <h2 class="font-mono text-sm font-bold uppercase tracking-wider text-white flex items-center gap-2"><span class="text-sky-400">//</span> KUNDEN-FINDER</h2>
+        <p class="text-xs text-slate-400">Findet lokale Unternehmen über OpenStreetMap, die keine Website haben oder deren Website du auf KI &amp; Co. prüfen willst.</p>
+      </div>
+      <form id="kf-form" class="grid grid-cols-2 md:grid-cols-12 gap-2 text-xs font-mono">
+        <div class="col-span-2 md:col-span-3"><label class="block text-slate-400 mb-1" for="kf-city">ORT</label><input id="kf-city" type="text" required placeholder="z. B. Hamburg" class="w-full bg-void border border-borderline rounded px-2 py-1.5 text-slate-200 focus:outline-none focus:border-sky-400"></div>
+        <div class="md:col-span-2"><label class="block text-slate-400 mb-1" for="kf-radius">RADIUS</label><select id="kf-radius" class="w-full bg-void border border-borderline rounded px-2 py-1.5 text-slate-200"><option value="2000">2 km</option><option value="5000" selected>5 km</option><option value="10000">10 km</option><option value="25000">25 km</option></select></div>
+        <div class="md:col-span-3"><label class="block text-slate-400 mb-1" for="kf-branch">BRANCHE</label><select id="kf-branch" class="w-full bg-void border border-borderline rounded px-2 py-1.5 text-slate-200"></select></div>
+        <div class="md:col-span-2"><label class="block text-slate-400 mb-1" for="kf-filter">FILTER</label><select id="kf-filter" class="w-full bg-void border border-borderline rounded px-2 py-1.5 text-slate-200"><option value="none">Keine Website</option><option value="has">Mit Website (prüfen)</option><option value="all">Alle</option></select></div>
+        <div class="col-span-2 md:col-span-2 flex items-end"><button type="submit" id="kf-go" class="w-full px-3 py-1.5 bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-500/40 rounded font-bold cursor-pointer">Suchen</button></div>
+      </form>
+      <div id="kf-status" class="text-xs text-slate-400 font-mono" role="status"></div>
+      <div id="kf-results" class="space-y-2"></div>
+      <p class="text-[10px] text-slate-500 leading-relaxed">Daten: © OpenStreetMap-Mitwirkende (ODbL), Suche über Nominatim und Overpass. Nicht jeder Betrieb ist eingetragen, und fehlt der Website-Eintrag, kann die Firma trotzdem eine Seite haben: vor dem Kontakt kurz bei Google Maps gegenprüfen. Ob eine Website KI nutzt, lässt sich aus dem Browser nicht automatisch lesen, dafür gibt es die Prüfliste je Treffer. Hinweis: Kaltakquise per E-Mail oder Telefon ist in Deutschland nur eingeschränkt erlaubt (UWG §7); ein Brief oder ein persönlicher Besuch ist am sichersten.</p>
+    </section>
+
     <section id="sec-books" aria-label="Buchhaltung und Steuer" class="tactical-card rounded-lg p-4 sm:p-5 space-y-4 border-t-2 border-t-emerald-400">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-borderline pb-3">
         <div>
@@ -3386,7 +3403,140 @@ Polyduck Tech // KI-Implement-Werkbank`;
       });
     });
   </script>
-<script id="books-module">
+<script id="finder-module">
+  (function () {
+    'use strict';
+    var KEY = 'polyduck_finder_v1';
+    var BRANCHES = {
+      'Friseur & Beauty': ['shop=hairdresser', 'shop=beauty'],
+      'Restaurant & Café': ['amenity=restaurant', 'amenity=cafe'],
+      'Handwerk': ['craft=carpenter', 'craft=electrician', 'craft=plumber', 'craft=painter', 'craft=roofer', 'craft=hvac'],
+      'Arzt & Zahnarzt': ['amenity=dentist', 'amenity=doctors'],
+      'Steuerberater & Anwalt': ['office=tax_advisor', 'office=lawyer', 'office=accountant'],
+      'Hotel & Pension': ['tourism=hotel', 'tourism=guest_house'],
+      'Einzelhandel': ['shop=clothes', 'shop=gift', 'shop=florist', 'shop=bakery'],
+      'Fitness & Sport': ['leisure=fitness_centre', 'amenity=gym'],
+      'Autowerkstatt': ['shop=car_repair', 'shop=car'],
+      'Immobilien & Büro': ['office=estate_agent', 'office=insurance', 'office=company']
+    };
+    var CHECKS = [
+      ['kikb', 'Kein Chatbot / KI-Assistent'],
+      ['book', 'Keine Online-Terminbuchung'],
+      ['mob', 'Nicht mobil-optimiert'],
+      ['old', 'Wirkt veraltet / kein HTTPS'],
+      ['faq', 'Keine automatische Anfragenbearbeitung']
+    ];
+    var store = { checks: {}, added: {} };
+    var found = [];
+    function load() { try { var s = JSON.parse(localStorage.getItem(KEY) || '{}'); store.checks = s.checks || {}; store.added = s.added || {}; } catch (e) {} }
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+    function $(id) { return document.getElementById(id); }
+    function e_(v) { return (typeof esc === 'function') ? esc(v) : String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function safeUrl(u) {
+      if (!u) return '';
+      u = String(u).trim();
+      if (!/^https?:\/\//i.test(u)) u = 'http://' + u;
+      try { var x = new URL(u); return (x.protocol === 'http:' || x.protocol === 'https:') ? x.href : ''; } catch (e) { return ''; }
+    }
+    function parse(el) {
+      var t = el.tags || {};
+      var web = t.website || t['contact:website'] || t.url || '';
+      var addr = [((t['addr:street'] || '') + ' ' + (t['addr:housenumber'] || '')).trim(), ((t['addr:postcode'] || '') + ' ' + (t['addr:city'] || '')).trim()].filter(Boolean).join(', ');
+      var lat = el.lat != null ? el.lat : (el.center && el.center.lat), lon = el.lon != null ? el.lon : (el.center && el.center.lon);
+      var type = t.shop || t.amenity || t.craft || t.office || t.tourism || t.leisure || '';
+      return { id: el.type + el.id, name: t.name || '', type: type, web: safeUrl(web), phone: t.phone || t['contact:phone'] || '', mail: t.email || t['contact:email'] || '', addr: addr, lat: lat, lon: lon };
+    }
+    function score(r) {
+      var s = 0;
+      if (!r.web) s += 3;
+      if (!r.mail) s += 1;
+      if (r.phone) s += 1;
+      (store.checks[r.id] || []).forEach(function () { s += 1; });
+      return s;
+    }
+    function mapsUrl(r) {
+      return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(r.name + ' ' + (r.addr || ''));
+    }
+    function render() {
+      var box = $('kf-results'); if (!box) return;
+      var f = $('kf-filter').value;
+      var list = found.filter(function (r) { return f === 'all' || (f === 'none' ? !r.web : !!r.web); });
+      list.sort(function (a, b) { return score(b) - score(a); });
+      if (!list.length) { box.innerHTML = ''; return; }
+      box.innerHTML = list.slice(0, 100).map(function (r) {
+        var ch = store.checks[r.id] || [];
+        var checks = r.web ? '<div class="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-[11px] text-slate-300">' + CHECKS.map(function (c) {
+          return '<label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" class="viewer-ok-no" ' + (ch.indexOf(c[0]) >= 0 ? 'checked ' : '') + 'onchange="kfCheck(\'' + r.id + '\',\'' + c[0] + '\',this.checked)"> ' + c[1] + '</label>';
+        }).join('') + '</div>' : '';
+        var links = '<a href="' + e_(mapsUrl(r)) + '" target="_blank" rel="noopener noreferrer" class="text-sky-300 underline">Google Maps</a>' +
+          (r.web ? ' · <a href="' + e_(r.web) + '" target="_blank" rel="noopener noreferrer" class="text-sky-300 underline">Website</a> · <a href="https://pagespeed.web.dev/analysis?url=' + encodeURIComponent(r.web) + '" target="_blank" rel="noopener noreferrer" class="text-sky-300 underline">PageSpeed</a>' : '');
+        var done = store.added[r.id];
+        return '<div class="bg-void border border-borderline rounded p-3">' +
+          '<div class="flex flex-wrap items-start justify-between gap-2"><div class="min-w-0"><div class="font-mono text-sm font-bold text-white truncate">' + e_(r.name) + '</div>' +
+          '<div class="text-[11px] text-slate-400">' + e_(r.type) + (r.addr ? ' · ' + e_(r.addr) : '') + '</div>' +
+          '<div class="text-[11px] text-slate-400">' + (r.phone ? 'Tel. ' + e_(r.phone) : 'keine Telefonnummer') + (r.mail ? ' · ' + e_(r.mail) : '') + '</div></div>' +
+          '<div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold ' + (r.web ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30' : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30') + '">' + (r.web ? 'WEBSITE PRÜFEN' : 'KEINE WEBSITE') + '</span>' +
+          '<span class="font-mono text-xs text-sky-300" title="Chancen-Score">★ ' + score(r) + '</span>' +
+          '<button type="button" data-need="edit" ' + (done ? 'disabled ' : '') + 'onclick="kfAddLead(\'' + r.id + '\')" class="px-2 py-1 text-[11px] font-mono rounded border ' + (done ? 'text-slate-500 border-borderline' : 'bg-sky-500/15 text-sky-200 border-sky-500/40 hover:bg-sky-500/25 cursor-pointer') + '">' + (done ? 'Lead angelegt' : '+ Lead') + '</button></div></div>' +
+          '<div class="mt-1 text-[11px]">' + links + '</div>' + checks + '</div>';
+      }).join('');
+      if (typeof applyLocks === 'function') try { applyLocks(); } catch (e) {}
+    }
+    function status(msg, tone) { var s = $('kf-status'); if (s) { s.textContent = msg; s.style.color = tone === 'err' ? '#fb7185' : ''; } }
+    async function search(ev) {
+      ev.preventDefault();
+      var city = $('kf-city').value.trim(); if (!city) return;
+      var btn = $('kf-go'); btn.disabled = true; found = []; render();
+      try {
+        status('Ort wird gesucht …');
+        var g = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(city));
+        if (!g.ok) throw new Error('Ortssuche fehlgeschlagen (' + g.status + ')');
+        var gj = await g.json();
+        if (!gj.length) { status('Ort nicht gefunden.', 'err'); return; }
+        var lat = gj[0].lat, lon = gj[0].lon, rad = Number($('kf-radius').value) || 5000;
+        var tags = BRANCHES[$('kf-branch').value] || [];
+        var q = '[out:json][timeout:30];(' + tags.map(function (t) { var kv = t.split('='); return 'nwr["' + kv[0] + '"="' + kv[1] + '"]["name"](around:' + rad + ',' + lat + ',' + lon + ');'; }).join('') + ');out center tags 300;';
+        status('Unternehmen werden geladen …');
+        var r = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+        if (!r.ok) throw new Error('Overpass-Server antwortet mit ' + r.status + ' (oft überlastet, in einer Minute nochmal)');
+        var j = await r.json();
+        var seen = {};
+        found = (j.elements || []).map(parse).filter(function (x) { if (!x.name || seen[x.id]) return false; seen[x.id] = 1; return true; });
+        var nw = found.filter(function (x) { return !x.web; }).length;
+        status(found.length + ' Unternehmen gefunden, davon ' + nw + ' ohne eingetragene Website.');
+        if (!found.length) status('Keine Treffer. Größeren Radius oder andere Branche probieren.');
+      } catch (err) {
+        status('Fehler: ' + (err && err.message ? err.message : err) + '. Ohne Internetzugang oder bei geblocktem Overpass geht die Suche nicht.', 'err');
+      } finally { btn.disabled = false; render(); }
+    }
+    window.kfCheck = function (id, key, on) {
+      var a = store.checks[id] || [], i = a.indexOf(key);
+      if (on && i < 0) a.push(key); if (!on && i >= 0) a.splice(i, 1);
+      store.checks[id] = a; save(); render();
+    };
+    window.kfAddLead = function (id) {
+      var r = found.filter(function (x) { return x.id === id; })[0]; if (!r || store.added[id]) return;
+      if (typeof b2bLeads === 'undefined') return;
+      b2bLeads.unshift({ id: 'b-' + Date.now(), company: r.name + (r.addr ? ' (' + r.addr.split(',').pop().trim() + ')' : ''), tier: 'Team', setupFee: 1490, mrr: 850, stage: 'Lead' });
+      store.added[id] = 1; save();
+      if (typeof saveState === 'function') saveState();
+      if (typeof renderAll === 'function') renderAll();
+      render();
+      if (typeof showToast === 'function') showToast('Lead angelegt: ' + r.name, 'amber');
+    };
+    window.kfSearch = search; window.kfSelfTest = function (els) { found = els.map(parse); render(); };
+    function init() {
+      load();
+      var sel = $('kf-branch'); if (!sel) return;
+      sel.innerHTML = Object.keys(BRANCHES).map(function (k) { return '<option>' + k + '</option>'; }).join('');
+      $('kf-form').addEventListener('submit', search);
+      $('kf-filter').addEventListener('change', render);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  })();
+  </script>
+
+  <script id="books-module">
 (function () {
   'use strict';
   var KEY = 'polyduck_books_v1', ROLE_KEY = 'polyduck_role_v1', BACKUP_KEY = 'polyduck_lastbackup_v1';
