@@ -299,6 +299,13 @@
     .ui-seg:hover{color:var(--text,#e2e8f0)}
     .ui-seg.on{background:var(--a1,#10b981)!important;color:var(--on,#04130c)!important;border-color:var(--a1,#10b981)!important;font-weight:700}
     body[data-motion="off"] *, body[data-motion="off"] *::before, body[data-motion="off"] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+    body[data-flagship="off"] #werkbank-flagship{display:none!important}
+    body[data-flagship="off"] #b2b-pipeline-card{grid-column:1/-1!important}
+    /* Rollen */
+    body:not([data-role="admin"]) [data-need="admin"]{display:none!important}
+    body[data-role="betrachter"] [data-need="edit"]{display:none!important}
+    body[data-role="buchhaltung"] [data-hide-bh]{display:none!important}
+    .role-locked{opacity:.6;cursor:not-allowed}
     kbd.ui-kbd{display:inline-block;min-width:20px;text-align:center;padding:1px 6px;border-radius:5px;background:var(--steel,#181d26);border:1px solid var(--line,#232a36);color:var(--text,#e2e8f0);font-family:'JetBrains Mono',monospace;font-size:11px}
   </style>
 </head>
@@ -329,7 +336,7 @@
 
       <div class="flex items-center gap-1.5 sm:gap-2.5">
         <!-- Language Switcher DE / EN -->
-        <div class="inline-flex rounded-lg bg-obsidian p-0.5 border border-borderline font-mono text-[11px]" role="group" aria-label="Language Switcher">
+        <div class="viewer-ok inline-flex rounded-lg bg-obsidian p-0.5 border border-borderline font-mono text-[11px]" role="group" aria-label="Language Switcher">
           <button type="button" onclick="setLanguage('de')" id="lang-btn-de" class="px-2 py-1.5 sm:py-1 rounded bg-cyan-500/20 text-cyan-300 font-bold cursor-pointer transition">DE</button>
           <button type="button" onclick="setLanguage('en')" id="lang-btn-en" class="px-2 py-1.5 sm:py-1 rounded text-slate-400 hover:text-white cursor-pointer transition">EN</button>
         </div>
@@ -341,17 +348,17 @@
           <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-ring"></span>
           <span data-i18n="btnSave" class="hidden sm:inline">Speichern</span>
         </button>
-        <button onclick="openSettingsModal()" class="p-2 sm:px-3 sm:py-2 text-xs font-mono font-semibold text-violet-300 bg-violet-500/15 hover:bg-violet-500/25 border border-violet-500/40 rounded-lg sm:rounded transition cursor-pointer flex items-center gap-1.5" title="Settings & Themes">
+        <button onclick="openSettingsModal()" class="viewer-ok p-2 sm:px-3 sm:py-2 text-xs font-mono font-semibold text-violet-300 bg-violet-500/15 hover:bg-violet-500/25 border border-violet-500/40 rounded-lg sm:rounded transition cursor-pointer flex items-center gap-1.5" title="Settings & Themes">
           <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
           <span data-i18n="btnSettings" class="hidden sm:inline">Einstellungen</span>
         </button>
-        <button onclick="openProposalModal()" title="Create a B2B offer" class="hidden md:inline-flex px-3 py-2 text-xs font-mono font-semibold text-amber-300 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 rounded transition cursor-pointer">
+        <button data-need="admin" onclick="openProposalModal()" title="Create a B2B offer" class="hidden md:inline-flex px-3 py-2 text-xs font-mono font-semibold text-amber-300 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 rounded transition cursor-pointer">
           <span data-i18n="btnOffer">B2B-Angebot</span>
         </button>
-        <button onclick="clearAllData()" class="hidden md:inline-flex px-3 py-2 text-xs font-mono text-slate-400 hover:text-white bg-steel hover:bg-slate-800 border border-borderline rounded transition cursor-pointer" title="Clear all entries and reset everything back to zero">
+        <button data-need="admin" onclick="clearAllData()" class="hidden md:inline-flex px-3 py-2 text-xs font-mono text-slate-400 hover:text-white bg-steel hover:bg-slate-800 border border-borderline rounded transition cursor-pointer" title="Clear all entries and reset everything back to zero">
           <span data-i18n="btnClear">Zurücksetzen</span>
         </button>
-        <button onclick="openNewProjectModal()" title="Add a new project" class="px-3 sm:px-4 py-2 text-xs font-mono font-semibold text-void bg-emerald-400 hover:bg-emerald-300 rounded-lg sm:rounded shadow-[0_0_15px_rgba(16,185,129,0.35)] transition flex items-center gap-1.5 cursor-pointer">
+        <button data-need="admin" onclick="openNewProjectModal()" title="Add a new project" class="px-3 sm:px-4 py-2 text-xs font-mono font-semibold text-void bg-emerald-400 hover:bg-emerald-300 rounded-lg sm:rounded shadow-[0_0_15px_rgba(16,185,129,0.35)] transition flex items-center gap-1.5 cursor-pointer">
           <span class="sm:hidden font-bold">+ Projekt</span>
           <span data-i18n="btnNewProject" class="hidden sm:inline">+ Neues Projekt</span>
         </button>
@@ -360,6 +367,8 @@
   </header>
 
   <main class="max-w-7xl mx-auto px-3.5 sm:px-6 py-5 sm:py-6 pb-24 sm:pb-8 space-y-5 sm:space-y-6">
+    <div id="role-banner" class="hidden viewer-ok flex flex-wrap items-center justify-between gap-2 border border-amber-500/40 bg-amber-500/10 text-amber-300 rounded px-3 py-2 text-xs font-mono"><span data-role-text></span><button type="button" onclick="rolesOpenSettings()" class="viewer-ok ui-seg">Rolle wechseln</button></div>
+
     <!-- 1. TOP KPI SUMMARY BAR -->
     <section aria-label="Cash Maker Telemetry" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <div class="tactical-card rounded-lg p-4 border-l-2 border-l-emerald-400">
@@ -530,7 +539,7 @@
     </section>
 
     <!-- 2. INTERACTIVE PROJECT CARDS & KANBAN / STATUS GRID -->
-    <section id="sec-projects" aria-label="Active Projects Matrix" class="space-y-4">
+    <section data-hide-bh id="sec-projects" aria-label="Active Projects Matrix" class="space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-borderline pb-3">
         <div>
           <h2 class="font-mono text-sm font-bold tracking-wider uppercase text-white flex items-center gap-2">
@@ -558,8 +567,8 @@
     </section>
 
     <!-- 2.5. FLAGSHIP B2B PRODUCT SUITE: KI-IMPLEMENT-WERKBANK & B2B CLIENT PIPELINE -->
-    <section aria-label="KI-Implement-Werkbank B2B Commercial Suite" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <div class="lg:col-span-5 tactical-card rounded-lg p-5 border-t-2 border-t-amber-400 flex flex-col justify-between space-y-4">
+    <section data-hide-bh aria-label="KI-Implement-Werkbank B2B Commercial Suite" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div id="werkbank-flagship" class="lg:col-span-5 tactical-card rounded-lg p-5 border-t-2 border-t-amber-400 flex flex-col justify-between space-y-4">
         <div class="space-y-3">
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
@@ -637,7 +646,7 @@
         </div>
       </div>
 
-      <div class="lg:col-span-7 tactical-card rounded-lg p-5 flex flex-col justify-between space-y-4">
+      <div id="b2b-pipeline-card" class="lg:col-span-7 tactical-card rounded-lg p-5 flex flex-col justify-between space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-borderline pb-3">
           <div>
             <h3 class="font-mono text-sm font-bold uppercase tracking-wider text-white flex items-center gap-2">
@@ -680,7 +689,7 @@
     </section>
 
     <!-- 3. CASH MAKER REVENUE FORECASTER & SCALING SIMULATOR -->
-    <section aria-label="Cash Maker Forecaster" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+    <section data-hide-bh aria-label="Cash Maker Forecaster" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
       <div class="lg:col-span-7 tactical-card rounded-lg p-5 flex flex-col justify-between">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
@@ -783,7 +792,114 @@
     </section>
 
     <!-- 4. INTERACTIVE MINDMAP & KNOWLEDGE GRAPH PREVIEW -->
-    <section id="sec-mindmap" aria-label="Neural Mindmap Canvas" class="tactical-card rounded-lg p-4 sm:p-5 space-y-4">
+    <!-- ===== BUCHHALTUNG & STEUER ===== -->
+    <section id="sec-books" aria-label="Buchhaltung und Steuer" class="tactical-card rounded-lg p-4 sm:p-5 space-y-4 border-t-2 border-t-emerald-400">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-borderline pb-3">
+        <div>
+          <h2 class="font-mono text-sm font-bold uppercase tracking-wider text-white flex items-center gap-2">
+            <span class="text-emerald-400">//</span> BUCHHALTUNG &amp; STEUER
+          </h2>
+          <p class="text-xs text-slate-400">Einnahmen-Überschuss-Rechnung, Umsatzsteuer und Steuerschätzung für Einzelunternehmen und GmbH/UG.</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Buchhaltung Bereiche">
+          <button type="button" class="ui-seg viewer-ok" data-bk-tab="ov" onclick="booksTab('ov')">Übersicht</button>
+          <button type="button" class="ui-seg viewer-ok" data-bk-tab="bk" onclick="booksTab('bk')">Buchungen</button>
+          <button type="button" class="ui-seg viewer-ok" data-bk-tab="im" onclick="booksTab('im')">CSV-Import</button>
+          <button type="button" class="ui-seg viewer-ok" data-bk-tab="tx" onclick="booksTab('tx')">Steuern</button>
+          <button type="button" class="ui-seg viewer-ok" data-bk-tab="st" onclick="booksTab('st')">Einstellungen</button>
+        </div>
+      </div>
+
+      <div id="bk-panel-ov" data-bk-panel="ov"></div>
+
+      <div id="bk-panel-bk" data-bk-panel="bk" class="hidden space-y-3">
+        <form id="bk-form" onsubmit="booksAddEntry(event)" class="grid grid-cols-2 md:grid-cols-12 gap-2 text-xs font-mono items-end" data-need="edit">
+          <div class="md:col-span-1"><label class="block text-slate-400 mb-1" for="bk-f-date">DATUM</label><input id="bk-f-date" type="date" required class="w-full bg-void border border-borderline rounded px-2 py-1.5 text-slate-200 focus:outline-none focus:border-emerald-400" /></div>
+          <div class="md:col-span-2 col-span-2"><label class="block text-slate-400 mb-1" for="bk-f-text">BESCHREIBUNG</label><input id="bk-f-text" type="text" required placeholder="z. B. Steam-Auszahlung Oktober" class="w-full bg-void border border-borderline rounded px-2 py-1.5 text-slate-200 focus:outline-none focus:border-emerald-400" /></div>
+          <div class="md:col-span-1"><label class="block text-slate-400 mb-1" for="bk-f-type">ART</label><select id="bk-f-type" onchange="booksFillCats()" class="w-full bg-void border border-borderline rounded px-2 py-1.5 text-slate-200 focus:outline-none focus:border-emerald-400"><option value="in">Einnahme</option><option value="out">Ausgabe</option></select></div>
+          <div class="md:col-span-2"><label class="block text-slate-400 mb-1" for="bk-f-cat">KATEGORIE</label><select id="bk-f-cat" class="w-full bg-void border border-borderline rounded px-2 py-1.5 text-slate-200 focus:outline-none focus:border-emerald-400"></select></div>
+          <div class="md:col-span-2"><label class="block text-slate-400 mb-1" for="bk-f-proj">PROJEKT</label><select id="bk-f-proj" class="w-full bg-void border border-borderline rounded px-2 py-1.5 text-slate-200 focus:outline-none focus:border-emerald-400"></select></div>
+          <div class="md:col-span-2"><label class="block text-slate-400 mb-1" for="bk-f-gross">BRUTTO (€)</label><input id="bk-f-gross" type="number" step="0.01" min="0" required class="w-full bg-void border border-borderline rounded px-2 py-1.5 text-slate-200 focus:outline-none focus:border-emerald-400" /></div>
+          <div class="md:col-span-1"><label class="block text-slate-400 mb-1" for="bk-f-vat">USt</label><select id="bk-f-vat" class="w-full bg-void border border-borderline rounded px-2 py-1.5 text-slate-200 focus:outline-none focus:border-emerald-400"><option value="19">19 %</option><option value="7">7 %</option><option value="0">0 %</option></select></div>
+          <div class="md:col-span-1 col-span-2"><button type="submit" class="w-full px-3 py-1.5 bg-emerald-400 hover:bg-emerald-300 text-void font-bold rounded cursor-pointer">+ Buchen</button></div>
+        </form>
+        <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+          <input id="bk-search" type="search" placeholder="Suchen..." oninput="booksRenderList()" class="viewer-ok bg-void border border-borderline rounded px-2 py-1.5 text-slate-200 focus:outline-none focus:border-emerald-400 min-w-0 flex-1 sm:flex-none sm:w-56" />
+          <select id="bk-filter-type" onchange="booksRenderList()" class="viewer-ok bg-void border border-borderline rounded px-2 py-1.5 text-slate-200 focus:outline-none focus:border-emerald-400"><option value="">Alle</option><option value="in">Einnahmen</option><option value="out">Ausgaben</option></select>
+          <span id="bk-count" class="text-slate-400"></span>
+        </div>
+        <div class="overflow-x-auto rounded border border-borderline">
+          <table class="w-full text-xs font-mono min-w-[820px]">
+            <thead class="bg-void text-slate-400 text-left"><tr><th class="px-2 py-1.5">Datum</th><th class="px-2 py-1.5">Beschreibung</th><th class="px-2 py-1.5">Kategorie</th><th class="px-2 py-1.5">Projekt</th><th class="px-2 py-1.5 text-right">Brutto</th><th class="px-2 py-1.5">USt</th><th class="px-2 py-1.5 text-right">Netto</th><th class="px-2 py-1.5"></th></tr></thead>
+            <tbody id="bk-rows"></tbody>
+          </table>
+        </div>
+        <div id="bk-more" class="text-center"></div>
+      </div>
+
+      <div id="bk-panel-im" data-bk-panel="im" class="hidden space-y-3 text-xs font-mono" data-need="edit">
+        <p class="text-slate-400 leading-relaxed">Lade einen Kontoauszug (CSV) deiner Bank oder einen Verkaufsbericht aus Steamworks hoch. Die Datei bleibt in deinem Browser. Danach ordnest du die Spalten zu und prüfst die Vorschau.</p>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="px-3 py-1.5 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 rounded-lg transition cursor-pointer">CSV-Datei wählen<input id="bk-im-file" type="file" accept=".csv,.txt,text/csv" onchange="booksImportFile(event)" class="hidden" /></label>
+          <span id="bk-im-name" class="text-slate-400"></span>
+          <label class="text-slate-400 flex items-center gap-1.5">Quelle
+            <select id="bk-im-src" onchange="booksImportPreview()" class="bg-void border border-borderline rounded px-2 py-1.5 text-slate-200"><option value="bank">Bank</option><option value="steam">Steam / Orbis</option></select></label>
+        </div>
+        <div id="bk-im-map" class="hidden grid grid-cols-2 md:grid-cols-7 gap-2">
+          <label class="text-slate-400">Datum<select id="bk-im-date" onchange="booksImportPreview()" class="w-full bg-void border border-borderline rounded px-2 py-1.5 text-slate-200"></select></label>
+          <label class="text-slate-400">Text 1<select id="bk-im-t1" onchange="booksImportPreview()" class="w-full bg-void border border-borderline rounded px-2 py-1.5 text-slate-200"></select></label>
+          <label class="text-slate-400">Text 2<select id="bk-im-t2" onchange="booksImportPreview()" class="w-full bg-void border border-borderline rounded px-2 py-1.5 text-slate-200"></select></label>
+          <label class="text-slate-400">Betrag<select id="bk-im-amt" onchange="booksImportPreview()" class="w-full bg-void border border-borderline rounded px-2 py-1.5 text-slate-200"></select></label>
+          <label class="text-slate-400">Datumsformat<select id="bk-im-dfmt" onchange="booksImportPreview()" class="w-full bg-void border border-borderline rounded px-2 py-1.5 text-slate-200"><option value="eu">TT.MM.JJJJ / JJJJ-MM-TT</option><option value="us">MM/TT/JJJJ</option></select></label>
+          <label class="text-slate-400">Projekt für alle<select id="bk-im-proj" onchange="booksImportPreview()" class="w-full bg-void border border-borderline rounded px-2 py-1.5 text-slate-200"></select></label>
+          <label class="text-slate-400">Faktor (z. B. USD&rarr;EUR)<input id="bk-im-factor" type="number" step="0.0001" value="1" oninput="booksImportPreview()" class="w-full bg-void border border-borderline rounded px-2 py-1.5 text-slate-200" /></label>
+        </div>
+        <div id="bk-im-preview" class="space-y-2"></div>
+      </div>
+
+      <div id="bk-panel-tx" data-bk-panel="tx" class="hidden"></div>
+
+      <div id="bk-panel-st" data-bk-panel="st" class="hidden space-y-4 text-xs font-mono">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3" data-need="edit">
+          <label class="text-slate-400">Rechtsform / Besteuerung
+            <select id="bk-s-form" onchange="booksSetting('form', this.value)" class="w-full mt-1 bg-void border border-borderline rounded px-2 py-1.5 text-slate-200">
+              <option value="kleinunt">Einzelunternehmer, Kleinunternehmer (§ 19 UStG)</option>
+              <option value="regel">Einzelunternehmer, Regelbesteuerung</option>
+              <option value="gmbh">GmbH / UG</option>
+            </select></label>
+          <label class="text-slate-400">Buchungsjahr
+            <select id="bk-s-year" onchange="booksSetting('year', Number(this.value))" class="w-full mt-1 bg-void border border-borderline rounded px-2 py-1.5 text-slate-200"></select></label>
+          <label class="text-slate-400">Gewerbesteuer-Hebesatz (%)
+            <input id="bk-s-heb" type="number" min="200" max="900" step="1" onchange="booksSetting('hebesatz', Number(this.value))" class="w-full mt-1 bg-void border border-borderline rounded px-2 py-1.5 text-slate-200" /></label>
+          <label class="text-slate-400">Vorjahresumsatz (nur Kleinunternehmer, €)
+            <input id="bk-s-prev" type="number" min="0" step="100" onchange="booksSetting('prevRevenue', Number(this.value))" class="w-full mt-1 bg-void border border-borderline rounded px-2 py-1.5 text-slate-200" /></label>
+          <label class="text-slate-400">USt-Voranmeldung
+            <select id="bk-s-vatp" onchange="booksSetting('vatPeriod', this.value)" class="w-full mt-1 bg-void border border-borderline rounded px-2 py-1.5 text-slate-200"><option value="monthly">monatlich</option><option value="quarterly">vierteljährlich</option></select></label>
+          <label class="text-slate-400">Standard-USt bei Import
+            <select id="bk-s-dvat" onchange="booksSetting('defaultVat', Number(this.value))" class="w-full mt-1 bg-void border border-borderline rounded px-2 py-1.5 text-slate-200"><option value="19">19 %</option><option value="7">7 %</option><option value="0">0 %</option></select></label>
+          <label class="text-slate-400">Abzüge pro Jahr (Vorsorge, Sonderausgaben, €)
+            <input id="bk-s-ded" type="number" min="0" step="100" onchange="booksSetting('deductions', Number(this.value))" class="w-full mt-1 bg-void border border-borderline rounded px-2 py-1.5 text-slate-200" /></label>
+          <label class="text-slate-400">GmbH: Ausschüttungsquote (%)
+            <input id="bk-s-dist" type="number" min="0" max="100" step="5" onchange="booksSetting('distPct', Number(this.value))" class="w-full mt-1 bg-void border border-borderline rounded px-2 py-1.5 text-slate-200" /></label>
+          <div class="text-slate-400 flex flex-col gap-2 justify-end">
+            <label class="flex items-center gap-2"><input id="bk-s-free" type="checkbox" onchange="booksSetting('freiberuf', this.checked)" /> Freiberufler (keine Gewerbesteuer)</label>
+            <label class="flex items-center gap-2"><input id="bk-s-ann" type="checkbox" onchange="booksSetting('annualize', this.checked)" /> Laufendes Jahr aufs Jahr hochrechnen</label>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-borderline">
+          <span class="text-slate-400">Export:</span>
+          <button type="button" onclick="booksExportCSV('entries')" class="viewer-ok px-3 py-1.5 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 rounded-lg cursor-pointer">Buchungen (CSV)</button>
+          <button type="button" onclick="booksExportCSV('euer')" class="viewer-ok px-3 py-1.5 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 rounded-lg cursor-pointer">EÜR (CSV)</button>
+          <button type="button" onclick="booksExportCSV('vat')" class="viewer-ok px-3 py-1.5 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 rounded-lg cursor-pointer">USt-Übersicht (CSV)</button>
+          <span class="flex-1"></span>
+          <button type="button" id="bk-clear-btn" data-need="edit" onclick="booksClear()" class="px-3 py-1.5 bg-steel hover:bg-slate-800 text-slate-300 border border-borderline rounded-lg cursor-pointer">Alle Buchungen löschen</button>
+        </div>
+      </div>
+
+      <p class="text-[10px] font-mono text-slate-500 leading-relaxed border-t border-borderline pt-2">Orientierungswerte nach den Regeln für das Veranlagungsjahr 2026, keine Steuerberatung. Die Berechnung ist vereinfacht (zum Beispiel ohne Kirchensteuer, Sozialversicherung, Verlustvorträge oder Sonderfälle). Lass die Zahlen vor Abgabe von Steuerklärungen von einem Steuerberater prüfen.</p>
+    </section>
+
+    <section data-hide-bh id="sec-mindmap" aria-label="Neural Mindmap Canvas" class="tactical-card rounded-lg p-4 sm:p-5 space-y-4">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-borderline pb-3">
         <div>
           <h3 class="font-mono text-sm font-bold uppercase tracking-wider text-white flex items-center gap-2">
@@ -827,14 +943,14 @@
       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
       <span>Finanzen</span>
     </a>
-    <button type="button" onclick="playUiSound('pop'); openNewProjectModal()" class="flex flex-col items-center justify-center -mt-4 w-12 h-12 rounded-full bg-gradient-to-r from-cyan-400 to-emerald-400 text-[#04101f] font-bold shadow-[0_0_18px_rgba(56,232,255,0.5)] cursor-pointer" aria-label="Neues Projekt">
+    <button type="button" data-need="admin" onclick="playUiSound('pop'); openNewProjectModal()" class="flex flex-col items-center justify-center -mt-4 w-12 h-12 rounded-full bg-gradient-to-r from-cyan-400 to-emerald-400 text-[#04101f] font-bold shadow-[0_0_18px_rgba(56,232,255,0.5)] cursor-pointer" aria-label="Neues Projekt">
       <span class="text-xl leading-none">+</span>
     </button>
     <a href="#sec-mindmap" onclick="playUiSound('tap')" class="mobile-nav-link flex flex-col items-center gap-0.5 py-1.5 px-3 text-slate-300 hover:text-cyan-300 transition">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
       <span>Mindmap</span>
     </a>
-    <button type="button" onclick="playUiSound('tap'); openProposalModal()" class="flex flex-col items-center gap-0.5 py-1.5 px-3 text-amber-300 cursor-pointer">
+    <button type="button" data-need="admin" onclick="playUiSound('tap'); openProposalModal()" class="flex flex-col items-center gap-0.5 py-1.5 px-3 text-amber-300 cursor-pointer">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
       <span>Angebot</span>
     </button>
@@ -1013,6 +1129,32 @@
       </div>
 
 
+
+      <!-- Zugriff & Rollen -->
+      <div class="bg-void/90 border border-borderline rounded-xl p-3.5 space-y-3 text-xs font-mono">
+        <div class="flex items-center justify-between gap-3 flex-wrap">
+          <span class="text-slate-300 uppercase tracking-wider">ZUGRIFF &amp; ROLLEN</span>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" class="ui-seg" data-role-btn="admin" onclick="rolesSwitch('admin')">Admin</button>
+            <button type="button" class="ui-seg" data-role-btn="buchhaltung" onclick="rolesSwitch('buchhaltung')">Buchhaltung</button>
+            <button type="button" class="ui-seg" data-role-btn="betrachter" onclick="rolesSwitch('betrachter')">Betrachter</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="role-pin" class="text-slate-400">PIN zum Wechseln</label>
+          <input id="role-pin" type="password" autocomplete="off" class="bg-void border border-borderline rounded px-2 py-1.5 text-slate-200 w-32 focus:outline-none focus:border-emerald-400" />
+          <span class="text-slate-500">nur nötig, wenn für die Zielrolle eine PIN gesetzt ist</span>
+        </div>
+        <div data-need="admin" class="pt-3 border-t border-borderline flex flex-wrap items-center gap-2">
+          <span class="text-slate-400">PIN festlegen für</span>
+          <select id="role-pin-for" class="bg-void border border-borderline rounded px-2 py-1.5 text-slate-200"><option value="admin">Admin</option><option value="buchhaltung">Buchhaltung</option><option value="betrachter">Betrachter</option></select>
+          <input id="role-pin-new" type="password" autocomplete="new-password" placeholder="mind. 4 Zeichen" class="bg-void border border-borderline rounded px-2 py-1.5 text-slate-200 w-36 focus:outline-none focus:border-emerald-400" />
+          <button type="button" class="ui-seg" onclick="rolesSetPin(false)">Setzen</button>
+          <button type="button" class="ui-seg" onclick="rolesSetPin(true)">Entfernen</button>
+          <span class="basis-full text-slate-500">PINs gesetzt für: <span id="role-pin-info">keine</span></span>
+        </div>
+        <p class="text-slate-500 leading-relaxed"><strong class="text-slate-300">Kein echter Schutz.</strong> Rollen und PINs liegen im Browser dieses Geräts. Sie blenden Bereiche aus und sperren das Bearbeiten, aber jeder mit technischem Wissen kann das umgehen. Für echten Mehrbenutzer-Zugriff mit Login braucht es später ein Backend.</p>
+      </div>
       <!-- Sound & Bedienung -->
       <div class="bg-void/90 border border-borderline rounded-xl p-3.5 space-y-4 text-xs font-mono">
         <div class="space-y-2.5">
@@ -1056,7 +1198,12 @@
             <button type="button" class="ui-seg" data-haptics="on" onclick="setUiPref('haptics','on')">An</button><button type="button" class="ui-seg" data-haptics="off" onclick="setUiPref('haptics','off')">Aus</button>
             <span class="text-slate-500">(nur Handy)</span>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+            <span class="text-slate-400 w-24 shrink-0">WERKBANK-KARTE</span>
+            <button type="button" class="ui-seg" data-flagship-btn="on" onclick="setUiPref('flagship','on')">Anzeigen</button><button type="button" class="ui-seg" data-flagship-btn="off" onclick="setUiPref('flagship','off')">Ausblenden</button>
+            <span class="text-slate-500">(KI-Implement-Werkbank oben bei B2B)</span>
+          </div>
+<div class="flex flex-wrap items-center gap-2">
             <span class="text-slate-400 w-24 shrink-0">TASTENKÜRZEL</span>
             <button type="button" class="ui-seg" data-shortcuts="on" onclick="setUiPref('shortcuts','on')">An</button><button type="button" class="ui-seg" data-shortcuts="off" onclick="setUiPref('shortcuts','off')">Aus</button>
           </div>
@@ -1086,8 +1233,9 @@
           </button>
         </div>
 
-        <div class="pt-2.5 border-t border-borderline flex flex-wrap items-center justify-between gap-2">
+        <div data-need="edit" class="pt-2.5 border-t border-borderline flex flex-wrap items-center justify-between gap-2">
           <span data-i18n="backupLabel" class="text-slate-400">DATENSICHERUNG &amp; EXPORT:</span>
+          <span id="last-backup-label" class="basis-full text-[10px] text-slate-500"></span>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="exportBackupJSON()" class="px-3 py-1.5 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 rounded-lg transition cursor-pointer">
               Export JSON Backup
@@ -1095,7 +1243,7 @@
             <button type="button" onclick="exportFinanceCSV()" class="px-3 py-1.5 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 rounded-lg transition cursor-pointer">
               Export CSV (Excel)
             </button>
-            <label class="px-3 py-1.5 bg-steel hover:bg-slate-700 text-slate-200 border border-borderline rounded-lg transition cursor-pointer">
+            <label data-need="admin" class="px-3 py-1.5 bg-steel hover:bg-slate-700 text-slate-200 border border-borderline rounded-lg transition cursor-pointer">
               Import JSON
               <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
             </label>
@@ -1529,7 +1677,7 @@
     const UI_DEFAULTS = {
       on: true, vol: 60, pack: 'soft',
       ev: { tap: true, pop: true, check: true, cash: true, toast: false },
-      size: 100, motion: 'on', haptics: 'on', shortcuts: 'on'
+      size: 100, motion: 'on', haptics: 'on', shortcuts: 'on', flagship: 'off'
     };
     let uiPrefs = JSON.parse(JSON.stringify(UI_DEFAULTS));
     const SOUND_PACKS = {
@@ -1566,6 +1714,8 @@
       soundEnabled = uiPrefs.on !== false;
       document.documentElement.style.fontSize = (Number(uiPrefs.size) || 100) + '%';
       document.body.dataset.motion = uiPrefs.motion === 'off' ? 'off' : 'on';
+      document.body.dataset.flagship = uiPrefs.flagship === 'on' ? 'on' : 'off';
+      document.querySelectorAll('[data-flagship-btn]').forEach(b => b.classList.toggle('on', b.dataset.flagshipBtn === uiPrefs.flagship));
       const set = (sel, fn) => document.querySelectorAll(sel).forEach(fn);
       const vol = document.getElementById('ui-vol');
       if (vol) vol.value = uiPrefs.vol;
@@ -1661,6 +1811,8 @@
       if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
       if (document.querySelector('.fixed.inset-0.z-50:not(.hidden)')) return;
       const k = e.key.toLowerCase();
+      const roleNow = document.body.dataset.role;
+      if ((roleNow === 'betrachter' && (k === 'n' || k === 'b')) || (roleNow === 'buchhaltung' && (k === 'n' || k === 'b'))) return;
       if (k === 'n') { e.preventDefault(); playUiSound('pop'); openNewProjectModal(); }
       else if (k === 'b') { e.preventDefault(); playUiSound('tap'); openProposalModal(); }
       else if (k === 's') { e.preventDefault(); playUiSound('tap'); openSettingsModal(); }
@@ -1837,7 +1989,8 @@
 
     function updateKPIs() {
       const totalProjRev = projects.reduce((sum, p) => sum + Number(p.projectedRev || 0), 0);
-      const totalActualRev = projects.reduce((sum, p) => sum + Number(p.actualRev || 0), 0);
+      const booksMonth = (typeof booksIncomeMonth === 'function') ? booksIncomeMonth() : null;
+      const totalActualRev = booksMonth !== null ? booksMonth : projects.reduce((sum, p) => sum + Number(p.actualRev || 0), 0);
       const avgRoi = projects.length
         ? Math.round(projects.reduce((sum, p) => sum + Number(p.roi || 0), 0) / projects.length)
         : 0;
@@ -2140,8 +2293,8 @@
           accent: 'emerald',
           hoursSpent: 0,
           tasks: [
-            { id: 't-' + Date.now() + '-1', text: 'Set up payment link & initial product', done: false },
-            { id: 't-' + Date.now() + '-2', text: 'Launch first outreach or marketing campaign', done: false }
+            { id: 't-' + Date.now() + '-1', text: currentLang === 'en' ? 'Set up payment link & initial product' : 'Zahlungslink und erstes Produkt einrichten', done: false },
+            { id: 't-' + Date.now() + '-2', text: currentLang === 'en' ? 'Launch first outreach or marketing campaign' : 'Ersten Launch bzw. erste Marketing-Aktion starten', done: false }
           ],
           ...payload
         });
@@ -3087,8 +3240,14 @@ Polyduck Tech // KI-Implement-Werkbank`;
         dailyFocus,
         taxRatePercent,
         mindmapNodes,
-        payoutDate
+        payoutDate,
+        books: (typeof booksExport === 'function') ? booksExport() : undefined
       };
+      try {
+        localStorage.setItem('polyduck_lastbackup_v1', new Date().toISOString());
+        const lb = document.getElementById('last-backup-label');
+        if (lb) lb.textContent = 'Letztes Backup: ' + new Date().toLocaleDateString('de-DE');
+      } catch (e) {}
       const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -3115,6 +3274,7 @@ Polyduck Tech // KI-Implement-Werkbank`;
           if (Array.isArray(data.dailyFocus)) dailyFocus = data.dailyFocus;
           if (typeof data.taxRatePercent === 'number') taxRatePercent = data.taxRatePercent;
           if (Array.isArray(data.mindmapNodes)) mindmapNodes = data.mindmapNodes;
+          if (data.books && typeof booksImportData === 'function') booksImportData(data.books);
           saveState();
           populateParentSelect();
           renderAll();
@@ -3157,6 +3317,7 @@ Polyduck Tech // KI-Implement-Werkbank`;
       renderProjects();
       renderB2BLeads();
       updateSimulator();
+      if (typeof booksRender === 'function') booksRender();
     }
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -3177,5 +3338,519 @@ Polyduck Tech // KI-Implement-Werkbank`;
       });
     });
   </script>
+<script id="books-module">
+(function () {
+  'use strict';
+  var KEY = 'polyduck_books_v1', ROLE_KEY = 'polyduck_role_v1', BACKUP_KEY = 'polyduck_lastbackup_v1';
+  var MONTHS = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+  var CATS = [
+    { n: 'Umsatz Steam', t: 'in' }, { n: 'Umsatz B2B / Aufträge', t: 'in' }, { n: 'Umsatz Sonstige', t: 'in' },
+    { n: 'Privateinlage', t: 'in', noVat: 1, excl: 1 },
+    { n: 'Software & Tools', t: 'out' }, { n: 'Hosting & Domains', t: 'out' }, { n: 'Marketing & Werbung', t: 'out' },
+    { n: 'Hardware & Büro', t: 'out' }, { n: 'Reise & Bewirtung', t: 'out' }, { n: 'Honorare & Freelancer', t: 'out' },
+    { n: 'Gebühren & Versicherungen', t: 'out' }, { n: 'Gehalt Geschäftsführer', t: 'out', noVat: 1 },
+    { n: 'Steuerzahlungen (nicht abziehbar)', t: 'out', noVat: 1, excl: 1 },
+    { n: 'Privatentnahme', t: 'out', noVat: 1, excl: 1 }, { n: 'Sonstige Ausgaben', t: 'out' }
+  ];
+  var RULES = [
+    [/steam|valve/i, 'Umsatz Steam', 'in'],
+    [/finanzamt|steuer|elster/i, 'Steuerzahlungen (nicht abziehbar)', 'out'],
+    [/openai|anthropic|github|adobe|google|microsoft|cursor|notion|figma|jetbrains|software|lizenz/i, 'Software & Tools', 'out'],
+    [/hetzner|netlify|vercel|strato|ionos|aws|amazon web|cloud|hosting|domain|namecheap|cloudflare/i, 'Hosting & Domains', 'out'],
+    [/facebook|meta platforms|ads|werbung|tiktok|instagram/i, 'Marketing & Werbung', 'out'],
+    [/mediamarkt|saturn|notebook|hardware|alternate|cyberport|amazon|büro/i, 'Hardware & Büro', 'out'],
+    [/bahn|lufthansa|hotel|restaurant|tankstelle|uber|flix/i, 'Reise & Bewirtung', 'out'],
+    [/versicherung|kontoführung|gebühr|entgelt|ihk|beitrag/i, 'Gebühren & Versicherungen', 'out']
+  ];
+  var DEF = { form: 'kleinunt', year: new Date().getFullYear(), hebesatz: 400, freiberuf: false, prevRevenue: 0,
+    vatPeriod: 'monthly', deductions: 0, distPct: 0, defaultVat: 19, annualize: false };
+  var B = { settings: Object.assign({}, DEF), entries: [] };
+  var tab = 'ov', shown = 100, IM = null;
+
+  function $(id) { return document.getElementById(id); }
+  function eur(n) { return (Number(n) || 0).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' }); }
+  function num(n) { return (Number(n) || 0).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function uid() { return 'bk-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function toast(m, tone) { if (typeof showToast === 'function') showToast(m, tone || 'emerald'); }
+  function sfx(t) { if (typeof playUiSound === 'function') playUiSound(t); }
+  function projNames() { try { return (typeof projects !== 'undefined' ? projects : []).map(function (p) { return p.name; }); } catch (e) { return []; } }
+  function projOptions(sel) {
+    var names = projNames(); if (sel && sel !== '' && names.indexOf(sel) < 0) names.push(sel);
+    return '<option value="">Allgemein (kein Projekt)</option>' + names.map(function (n) { return '<option' + (n === sel ? ' selected' : '') + ' value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('');
+  }
+  function fillProjSelects() {
+    [['bk-f-proj', ''], ['bk-im-proj', '']].forEach(function (a) { var el = $(a[0]); if (el) { var cur = el.value; el.innerHTML = projOptions(cur); el.value = cur; } });
+  }
+  function catInfo(n) { return CATS.filter(function (c) { return c.n === n; })[0] || { n: n, t: 'out' }; }
+
+  function load() {
+    try {
+      var r = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (r && typeof r === 'object') {
+        B.settings = Object.assign({}, DEF, r.settings || {});
+        B.entries = Array.isArray(r.entries) ? r.entries : [];
+      }
+    } catch (e) {}
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(B)); } catch (e) {} }
+
+  /* ---------- Berechnung ---------- */
+  function vatOf(e) {
+    var c = catInfo(e.cat);
+    if (B.settings.form === 'kleinunt' || c.noVat) return 0;
+    return Number(e.vat) || 0;
+  }
+  function netOf(e) { var v = vatOf(e); return Number(e.gross) / (1 + v / 100); }
+  function calc(year) {
+    var months = [];
+    for (var i = 0; i < 12; i++) months.push({ inc: 0, exp: 0, vatIn: 0, vatOut: 0 });
+    var cats = {}, projs = {}, rev = 0, exp = 0, vIn = 0, vOut = 0, gross = 0;
+    B.entries.forEach(function (e) {
+      if (!e.date || Number(e.date.slice(0, 4)) !== year) return;
+      var c = catInfo(e.cat);
+      if (c.excl) return;
+      var m = Number(e.date.slice(5, 7)) - 1;
+      if (m < 0 || m > 11) return;
+      var net = netOf(e), tax = Number(e.gross) - net;
+      if (e.type === 'in') { months[m].inc += net; months[m].vatIn += tax; rev += net; vIn += tax; gross += Number(e.gross); }
+      else { months[m].exp += net; months[m].vatOut += tax; exp += net; vOut += tax; }
+      var pk = e.proj || '';
+      projs[pk] = projs[pk] || { inc: 0, exp: 0 };
+      if (e.type === 'in') projs[pk].inc += net; else projs[pk].exp += net;
+      var k = (e.type === 'in' ? 'in|' : 'out|') + e.cat;
+      cats[k] = (cats[k] || 0) + net;
+    });
+    return { months: months, cats: cats, projs: projs, rev: rev, exp: exp, profit: rev - exp, vatIn: vIn, vatOut: vOut, vatDue: vIn - vOut, gross: gross };
+  }
+  function tarif(zve) {
+    var x = Math.floor(Math.max(0, zve));
+    if (x <= 12348) return 0;
+    if (x <= 17799) { var y = (x - 12348) / 10000; return Math.floor((914.51 * y + 1400) * y); }
+    if (x <= 69878) { var z = (x - 17799) / 10000; return Math.floor((173.1 * z + 2397) * z + 1034.87); }
+    if (x <= 277825) return Math.floor(0.42 * x - 11135.63);
+    return Math.floor(0.45 * x - 19470.38);
+  }
+  function soliEst(est) { return est <= 20350 ? 0 : Math.max(0, Math.min(0.055 * est, 0.119 * (est - 20350))); }
+  function ksRate(y) { return y <= 2027 ? 0.15 : Math.max(0.10, 0.15 - (y - 2027) * 0.01); }
+  function annFactor(year) {
+    var now = new Date();
+    if (!B.settings.annualize || year !== now.getFullYear()) return 1;
+    return 12 / (now.getMonth() + 1);
+  }
+  function taxes(year) {
+    var s = B.settings, c = calc(year), f = annFactor(year), G = Math.max(c.profit * f, 0), R = {};
+    R.f = f; R.profit = c.profit * f;
+    if (s.form === 'gmbh') {
+      var gw = s.freiberuf ? 0 : Math.floor(G / 100) * 100 * 0.035 * s.hebesatz / 100;
+      var kst = G * ksRate(year), soli = kst * 0.055;
+      var after = G - gw - kst - soli, dist = Math.max(0, after) * (s.distPct / 100);
+      var kap = dist * 0.26375;
+      R.rows = [['Gewinn vor Steuern', G], ['Gewerbesteuer (3,5 % × ' + s.hebesatz + ' %, ohne Freibetrag)', -gw],
+        ['Körperschaftsteuer (' + (ksRate(year) * 100).toFixed(0) + ' %)', -kst], ['Solidaritätszuschlag (5,5 % auf KSt)', -soli],
+        ['Gewinn nach Steuern (Rücklage in der GmbH)', after]];
+      R.rows2 = [['Geplante Ausschüttung (' + s.distPct + ' %)', dist], ['Kapitalertragsteuer + Soli (26,375 %)', -kap], ['Netto beim Gesellschafter', dist - kap]];
+      R.total = gw + kst + soli + kap; R.base = G;
+    } else {
+      var zve = Math.max(0, G - s.deductions), est0 = tarif(zve);
+      var mess = s.freiberuf ? 0 : Math.floor(Math.max(0, G - 24500) / 100) * 100 * 0.035;
+      var gw2 = mess * s.hebesatz / 100, anr = Math.min(gw2, mess * 4, est0), est = est0 - anr, so = soliEst(est);
+      R.rows = [['Gewinn (EÜR)', G], ['− Abzüge (Vorsorge, Sonderausgaben)', -Math.min(s.deductions, G)], ['Zu versteuerndes Einkommen', zve],
+        ['Einkommensteuer nach Grundtarif 2026', -est0], ['+ Anrechnung Gewerbesteuer (§ 35 EStG)', anr], ['Solidaritätszuschlag', -so],
+        ['Gewerbesteuer (Freibetrag 24.500 €, ' + s.hebesatz + ' %)', -gw2]];
+      R.total = est + so + gw2; R.base = G;
+    }
+    R.eff = G > 0 ? R.total / G : 0;
+    return R;
+  }
+
+  /* ---------- Rendering ---------- */
+  function bar(v, max, cls) { var w = max > 0 ? Math.max(2, Math.round(v / max * 100)) : 0; return '<div class="h-2 rounded ' + cls + '" style="width:' + w + '%"></div>'; }
+  function renderOverview() {
+    var s = B.settings, y = s.year, c = calc(y), box = $('bk-panel-ov');
+    if (!box) return;
+    var empty = !B.entries.length;
+    var klein = s.form === 'kleinunt', status = '';
+    var kpi4;
+    if (klein) {
+      var lim = 100000, use = c.gross, pct = Math.min(100, use / lim * 100);
+      var okPrev = s.prevRevenue <= 25000;
+      kpi4 = '<div class="bg-void/90 border border-borderline rounded p-3"><div class="text-[10px] text-slate-500">UMSATZGRENZE 100.000 €</div><div class="text-sm font-bold ' + (pct >= 80 ? 'text-amber-400' : 'text-emerald-400') + '">' + eur(use) + '</div><div class="mt-1 h-1.5 bg-steel rounded overflow-hidden"><div class="h-full bg-emerald-400" style="width:' + pct + '%"></div></div></div>';
+      status = (!okPrev ? '<div class="text-amber-300">Achtung: Dein Vorjahresumsatz lag über 25.000 €. Dann gilt die Kleinunternehmerregelung dieses Jahr nicht mehr, und du müsstest Umsatzsteuer ausweisen.</div>' : '') +
+        (pct >= 80 ? '<div class="text-amber-300">Du nutzt schon ' + pct.toFixed(0) + ' % der 100.000-€-Grenze. Wird sie überschritten, endet die Kleinunternehmerregelung sofort mit dem überschreitenden Umsatz.</div>' : '');
+    } else {
+      kpi4 = '<div class="bg-void/90 border border-borderline rounded p-3"><div class="text-[10px] text-slate-500">USt-ZAHLLAST ' + y + '</div><div class="text-sm font-bold ' + (c.vatDue > 0 ? 'text-amber-400' : 'text-emerald-400') + '">' + eur(c.vatDue) + '</div><div class="text-[10px] text-slate-500">USt ' + eur(c.vatIn) + ' − Vorsteuer ' + eur(c.vatOut) + '</div></div>';
+      status = vatDeadline();
+    }
+    var max = Math.max.apply(null, c.months.map(function (m) { return Math.max(m.inc, m.exp); }).concat([1]));
+    var rows = c.months.map(function (m, i) {
+      var p = m.inc - m.exp;
+      return '<tr class="border-t border-borderline"><td class="px-2 py-1.5 text-slate-300">' + MONTHS[i] + '</td><td class="px-2 py-1.5 w-1/3"><div class="space-y-1">' + bar(m.inc, max, 'bg-emerald-400') + bar(m.exp, max, 'bg-amber-400') + '</div></td><td class="px-2 py-1.5 text-right text-emerald-400">' + num(m.inc) + '</td><td class="px-2 py-1.5 text-right text-amber-400">' + num(m.exp) + '</td><td class="px-2 py-1.5 text-right ' + (p < 0 ? 'text-rose-400' : 'text-white') + '">' + num(p) + '</td>' + (klein ? '' : '<td class="px-2 py-1.5 text-right text-slate-300">' + num(m.vatIn - m.vatOut) + '</td>') + '</tr>';
+    }).join('');
+    var pnames = Object.keys(c.projs).sort(function (a, b) { return (c.projs[b].inc - c.projs[b].exp) - (c.projs[a].inc - c.projs[a].exp); });
+    var projTable = pnames.length ? '<div class="mt-3"><div class="text-xs font-mono text-slate-300 mb-1.5">Einnahmen und Ausgaben pro Projekt</div><div class="overflow-x-auto rounded border border-borderline"><table class="w-full text-xs font-mono min-w-[480px]"><thead class="bg-void text-slate-400 text-left"><tr><th class="px-2 py-1.5">Projekt</th><th class="px-2 py-1.5 text-right">Einnahmen</th><th class="px-2 py-1.5 text-right">Ausgaben</th><th class="px-2 py-1.5 text-right">Gewinn</th></tr></thead><tbody>' + pnames.map(function (k) {
+      var r = c.projs[k], pr = r.inc - r.exp;
+      return '<tr class="border-t border-borderline"><td class="px-2 py-1.5 text-slate-200">' + esc(k || 'Allgemein (kein Projekt)') + '</td><td class="px-2 py-1.5 text-right text-emerald-400">' + num(r.inc) + '</td><td class="px-2 py-1.5 text-right text-amber-400">' + num(r.exp) + '</td><td class="px-2 py-1.5 text-right ' + (pr < 0 ? 'text-rose-400' : 'text-white') + '">' + num(pr) + '</td></tr>';
+    }).join('') + '</tbody></table></div></div>' : '';
+    var cats = Object.keys(c.cats).sort().map(function (k) {
+      var p = k.split('|'); return '<tr class="border-t border-borderline"><td class="px-2 py-1 text-slate-400">' + (p[0] === 'in' ? 'Einnahme' : 'Ausgabe') + '</td><td class="px-2 py-1 text-slate-200">' + esc(p.slice(1).join('|')) + '</td><td class="px-2 py-1 text-right text-slate-200">' + num(c.cats[k]) + '</td></tr>';
+    }).join('');
+    box.innerHTML =
+      (empty ? '<div class="mb-3 border border-dashed border-borderline rounded p-3 text-xs font-mono text-slate-400">Noch keine Buchungen. Lege unter „Buchungen" die erste an oder importiere einen Kontoauszug unter „CSV-Import".</div>' : '') +
+      '<div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 font-mono mb-3">' +
+      '<div class="bg-void/90 border border-borderline rounded p-3"><div class="text-[10px] text-slate-500">EINNAHMEN (NETTO) ' + y + '</div><div class="text-sm font-bold text-emerald-400">' + eur(c.rev) + '</div></div>' +
+      '<div class="bg-void/90 border border-borderline rounded p-3"><div class="text-[10px] text-slate-500">AUSGABEN (NETTO)</div><div class="text-sm font-bold text-amber-400">' + eur(c.exp) + '</div></div>' +
+      '<div class="bg-void/90 border border-borderline rounded p-3"><div class="text-[10px] text-slate-500">GEWINN (EÜR)</div><div class="text-sm font-bold ' + (c.profit < 0 ? 'text-rose-400' : 'text-white') + '">' + eur(c.profit) + '</div></div>' + kpi4 + '</div>' +
+      (status ? '<div class="mb-3 space-y-1 text-xs font-mono">' + status + '</div>' : '') +
+      '<div class="overflow-x-auto rounded border border-borderline"><table class="w-full text-xs font-mono min-w-[560px]"><thead class="bg-void text-slate-400 text-left"><tr><th class="px-2 py-1.5">Monat</th><th class="px-2 py-1.5">Einnahmen / Ausgaben</th><th class="px-2 py-1.5 text-right">Einnahmen</th><th class="px-2 py-1.5 text-right">Ausgaben</th><th class="px-2 py-1.5 text-right">Gewinn</th>' + (klein ? '' : '<th class="px-2 py-1.5 text-right">USt-Saldo</th>') + '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      projTable +
+      (cats ? '<details class="mt-3 text-xs font-mono"><summary class="cursor-pointer text-slate-300">EÜR nach Kategorien</summary><div class="overflow-x-auto mt-2 rounded border border-borderline"><table class="w-full"><tbody>' + cats + '</tbody></table></div></details>' : '');
+  }
+  function vatDeadline() {
+    var s = B.settings, now = new Date(), y = now.getFullYear(), m = now.getMonth(), d, label;
+    if (s.vatPeriod === 'quarterly') {
+      var q = Math.floor(m / 3); var qy = q === 0 ? y - 1 : y, qq = q === 0 ? 3 : q - 1;
+      d = new Date(qy, (qq + 1) * 3, 10); label = (qq + 1) + '. Quartal ' + qy;
+      if (d < now) { d = new Date(y, (q + 1) * 3, 10); label = (q + 1) + '. Quartal ' + y + ' (läuft noch)'; }
+    } else {
+      d = new Date(y, m, 10); label = MONTHS[(m + 11) % 12] + ' ' + (m === 0 ? y - 1 : y);
+      if (d < now) { d = new Date(y, m + 1, 10); label = MONTHS[m] + ' ' + y + ' (läuft noch)'; }
+    }
+    return '<div class="text-slate-300">Nächste USt-Voranmeldung: <strong class="text-white">' + d.toLocaleDateString('de-DE') + '</strong> für ' + label + ' (ohne Dauerfristverlängerung).</div>';
+  }
+
+  function catOptions(type, sel) {
+    return CATS.filter(function (c) { return c.t === type; }).map(function (c) { return '<option' + (c.n === sel ? ' selected' : '') + '>' + esc(c.n) + '</option>'; }).join('');
+  }
+  window.booksFillCats = function () {
+    var t = $('bk-f-type').value, c = $('bk-f-cat'); if (c) c.innerHTML = catOptions(t);
+  };
+  function filtered() {
+    var q = ($('bk-search') && $('bk-search').value || '').toLowerCase(), t = $('bk-filter-type') ? $('bk-filter-type').value : '';
+    return B.entries.filter(function (e) {
+      return e.date && Number(e.date.slice(0, 4)) === B.settings.year && (!t || e.type === t) && (!q || (e.text + ' ' + e.cat).toLowerCase().indexOf(q) >= 0);
+    }).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+  }
+  window.booksRenderList = function () {
+    var body = $('bk-rows'); if (!body) return;
+    var all = filtered(), list = all.slice(0, shown), klein = B.settings.form === 'kleinunt';
+    $('bk-count').textContent = all.length + ' Buchungen in ' + B.settings.year;
+    body.innerHTML = list.length ? list.map(function (e) {
+      var c = catInfo(e.cat), v = vatOf(e);
+      return '<tr class="border-t border-borderline"><td class="px-2 py-1.5 text-slate-300 whitespace-nowrap">' + e.date.split('-').reverse().join('.') + '</td>' +
+        '<td class="px-2 py-1.5 text-slate-200 max-w-[260px] truncate" title="' + esc(e.text) + '">' + esc(e.text) + (e.src && e.src !== 'manual' ? ' <span class="text-[9px] text-slate-500">' + e.src + '</span>' : '') + '</td>' +
+        '<td class="px-2 py-1.5"><select data-need="edit" onchange="booksEdit(\'' + e.id + '\',\'cat\',this.value)" class="bg-void border border-borderline rounded px-1 py-0.5 text-slate-300 max-w-[170px]">' + catOptions(e.type, e.cat) + '</select></td>' +
+        '<td class="px-2 py-1.5"><select data-need="edit" onchange="booksEdit(\'' + e.id + '\',\'proj\',this.value)" class="bg-void border border-borderline rounded px-1 py-0.5 text-slate-300 max-w-[150px]">' + projOptions(e.proj || '') + '</select></td>' +
+        '<td class="px-2 py-1.5 text-right ' + (e.type === 'in' ? 'text-emerald-400' : 'text-amber-400') + '">' + (e.type === 'in' ? '+' : '−') + num(e.gross) + '</td>' +
+        '<td class="px-2 py-1.5">' + (klein || c.noVat ? '<span class="text-slate-500">–</span>' : '<select data-need="edit" onchange="booksEdit(\'' + e.id + '\',\'vat\',this.value)" class="bg-void border border-borderline rounded px-1 py-0.5 text-slate-300"><option value="19"' + (v === 19 ? ' selected' : '') + '>19 %</option><option value="7"' + (v === 7 ? ' selected' : '') + '>7 %</option><option value="0"' + (v === 0 ? ' selected' : '') + '>0 %</option></select>') + '</td>' +
+        '<td class="px-2 py-1.5 text-right text-slate-300">' + num(netOf(e)) + '</td>' +
+        '<td class="px-2 py-1.5 text-right"><button type="button" data-need="edit" onclick="booksDelete(\'' + e.id + '\')" class="text-slate-500 hover:text-rose-400 cursor-pointer" title="Löschen" aria-label="Buchung löschen">&times;</button></td></tr>';
+    }).join('') : '<tr><td colspan="8" class="px-2 py-4 text-center text-slate-500">Keine Buchungen.</td></tr>';
+    $('bk-more').innerHTML = all.length > shown ? '<button type="button" class="viewer-ok ui-seg" onclick="booksMore()">Mehr anzeigen (' + (all.length - shown) + ')</button>' : '';
+  };
+  window.booksMore = function () { shown += 200; booksRenderList(); };
+
+  function renderTaxes() {
+    var box = $('bk-panel-tx'); if (!box) return;
+    var s = B.settings, T = taxes(s.year), names = { kleinunt: 'Einzelunternehmer (Kleinunternehmer)', regel: 'Einzelunternehmer (Regelbesteuerung)', gmbh: 'GmbH / UG' };
+    function tbl(rows) {
+      return '<table class="w-full text-xs font-mono"><tbody>' + rows.map(function (r, i) {
+        var last = i === rows.length - 1;
+        return '<tr class="border-t border-borderline' + (last ? ' font-bold' : '') + '"><td class="px-2 py-1.5 text-slate-300">' + esc(r[0]) + '</td><td class="px-2 py-1.5 text-right ' + (r[1] < 0 ? 'text-amber-400' : 'text-white') + '">' + eur(r[1]) + '</td></tr>';
+      }).join('') + '</tbody></table>';
+    }
+    box.innerHTML = '<div class="space-y-3 font-mono text-xs">' +
+      '<div class="text-slate-400">Schätzung für <strong class="text-white">' + s.year + '</strong> als <strong class="text-white">' + names[s.form] + '</strong>' + (T.f !== 1 ? ' (aufs Jahr hochgerechnet, Faktor ' + T.f.toFixed(2) + ')' : '') + '. Grundlage ist dein Gewinn aus den Buchungen.</div>' +
+      (T.base <= 0 ? '<div class="border border-dashed border-borderline rounded p-3 text-slate-400">Noch kein Gewinn gebucht, daher keine Steuer.</div>' : '') +
+      '<div class="overflow-x-auto rounded border border-borderline">' + tbl(T.rows) + '</div>' +
+      (T.rows2 ? '<div class="overflow-x-auto rounded border border-borderline">' + tbl(T.rows2) + '</div>' : '') +
+      '<div class="grid grid-cols-2 gap-2.5"><div class="bg-void/90 border border-borderline rounded p-3"><div class="text-[10px] text-slate-500">STEUERN GESAMT (GESCHÄTZT)</div><div class="text-sm font-bold text-amber-400">' + eur(T.total) + '</div></div>' +
+      '<div class="bg-void/90 border border-borderline rounded p-3"><div class="text-[10px] text-slate-500">DURCHSCHNITTLICHE BELASTUNG</div><div class="text-sm font-bold text-white">' + (T.eff * 100).toFixed(1).replace('.', ',') + ' %</div></div></div>' +
+      (s.form !== 'gmbh' ? '<div class="text-slate-500">Nicht enthalten: Kranken-, Pflege- und Rentenversicherung (trage sie bei „Abzüge" ein, soweit absetzbar) und Kirchensteuer.</div>' : '<div class="text-slate-500">Nicht enthalten: Lohnsteuer und Sozialabgaben eines Geschäftsführer-Gehalts. Buche das Gehalt als Ausgabe „Gehalt Geschäftsführer". Die Körperschaftsteuer sinkt ab 2028 schrittweise von 15 % auf 10 % im Jahr 2032.</div>') +
+      '</div>';
+  }
+
+  function syncSettings() {
+    var s = B.settings, set = function (id, v) { var el = $(id); if (el) el.value = v; };
+    set('bk-s-form', s.form); set('bk-s-heb', s.hebesatz); set('bk-s-prev', s.prevRevenue); set('bk-s-vatp', s.vatPeriod);
+    set('bk-s-dvat', s.defaultVat); set('bk-s-ded', s.deductions); set('bk-s-dist', s.distPct);
+    if ($('bk-s-free')) $('bk-s-free').checked = !!s.freiberuf;
+    if ($('bk-s-ann')) $('bk-s-ann').checked = !!s.annualize;
+    var ys = $('bk-s-year');
+    if (ys) {
+      var cur = new Date().getFullYear(), years = {};
+      for (var y = cur - 3; y <= cur + 1; y++) years[y] = 1;
+      B.entries.forEach(function (e) { if (e.date) years[e.date.slice(0, 4)] = 1; });
+      years[s.year] = 1;
+      ys.innerHTML = Object.keys(years).sort().map(function (y) { return '<option' + (Number(y) === s.year ? ' selected' : '') + '>' + y + '</option>'; }).join('');
+    }
+    var vat = $('bk-f-vat');
+    if (vat) { vat.disabled = s.form === 'kleinunt'; vat.title = s.form === 'kleinunt' ? 'Kleinunternehmer weisen keine Umsatzsteuer aus.' : ''; }
+  }
+  window.booksTab = function (t) {
+    tab = t;
+    document.querySelectorAll('[data-bk-panel]').forEach(function (p) { p.classList.toggle('hidden', p.dataset.bkPanel !== t); });
+    document.querySelectorAll('[data-bk-tab]').forEach(function (b) { b.classList.toggle('on', b.dataset.bkTab === t); });
+    sfx('tap'); render();
+  };
+  function render() {
+    syncSettings(); fillProjSelects();
+    if (tab === 'ov') renderOverview();
+    if (tab === 'bk') booksRenderList();
+    if (tab === 'tx') renderTaxes();
+  }
+  window.booksRender = function () { render(); };
+  window.booksSetting = function (k, v) {
+    if (k === 'hebesatz') v = Math.min(900, Math.max(200, v || 400));
+    B.settings[k] = v; save(); render(); if (typeof updateKPIs === 'function') updateKPIs();
+  };
+
+  /* ---------- Buchungen ---------- */
+  window.booksAddEntry = function (ev) {
+    ev.preventDefault();
+    var gross = Math.round(Number($('bk-f-gross').value) * 100) / 100;
+    if (!(gross > 0)) { toast('Bitte einen Betrag über 0 eingeben.', 'amber'); return; }
+    B.entries.push({ id: uid(), date: $('bk-f-date').value, text: $('bk-f-text').value.trim(), type: $('bk-f-type').value,
+      cat: $('bk-f-cat').value, proj: $('bk-f-proj').value, gross: gross, vat: Number($('bk-f-vat').value), src: 'manual' });
+    save(); $('bk-f-text').value = ''; $('bk-f-gross').value = ''; sfx('cash'); render(); if (typeof updateKPIs === 'function') updateKPIs();
+    toast('Buchung gespeichert.');
+  };
+  window.booksEdit = function (id, k, v) {
+    var e = B.entries.filter(function (x) { return x.id === id; })[0]; if (!e) return;
+    e[k] = k === 'vat' ? Number(v) : v; save(); render(); if (typeof updateKPIs === 'function') updateKPIs();
+  };
+  window.booksDelete = function (id) {
+    var i = B.entries.findIndex(function (x) { return x.id === id; }); if (i < 0) return;
+    var removed = B.entries.splice(i, 1)[0]; save(); render(); sfx('tap');
+    toast('Buchung gelöscht: ' + removed.text.slice(0, 30), 'amber');
+  };
+  var clearArmed = null;
+  window.booksClear = function () {
+    var btn = $('bk-clear-btn');
+    if (!clearArmed) {
+      btn.textContent = 'Wirklich alle löschen? Nochmal klicken'; toast('Zum Löschen aller Buchungen nochmal klicken.', 'amber');
+      clearArmed = setTimeout(function () { clearArmed = null; btn.textContent = 'Alle Buchungen löschen'; }, 4000); return;
+    }
+    clearTimeout(clearArmed); clearArmed = null; btn.textContent = 'Alle Buchungen löschen';
+    B.entries = []; save(); render(); if (typeof updateKPIs === 'function') updateKPIs(); toast('Alle Buchungen gelöscht.', 'amber');
+  };
+
+  /* ---------- CSV-Import ---------- */
+  function parseCSV(text) {
+    text = text.replace(/^﻿/, '');
+    var lines = text.split(/\r?\n/).filter(function (l) { return l.trim(); }).slice(0, 8), best = ';', bc = -1;
+    [';', ',', '\t', '|'].forEach(function (d) { var c = lines.reduce(function (a, l) { return a + l.split(d).length - 1; }, 0); if (c > bc) { bc = c; best = d; } });
+    var rows = [], row = [], cur = '', q = false;
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      if (q) { if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+      else if (ch === '"') q = true;
+      else if (ch === best) { row.push(cur); cur = ''; }
+      else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cur); cur = ''; if (row.some(function (c) { return c.trim(); })) rows.push(row); row = []; }
+      else cur += ch;
+    }
+    row.push(cur); if (row.some(function (c) { return c.trim(); })) rows.push(row);
+    return rows;
+  }
+  function parseNum(v) {
+    if (v == null) return NaN;
+    var s = String(v).replace(/[€$\s +]/g, '').replace(/EUR|USD/gi, '');
+    var neg = /^\(.*\)$/.test(s) || /-$/.test(s); s = s.replace(/[()]/g, '').replace(/-$/, '');
+    if (s.indexOf(',') >= 0 && s.indexOf('.') >= 0) { s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, ''); }
+    else if (s.indexOf(',') >= 0) s = s.replace(',', '.');
+    else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+    var n = parseFloat(s); return neg && n > 0 ? -n : n;
+  }
+  function parseDate(v, fmt) {
+    var s = String(v || '').trim(), m;
+    if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+    if ((m = s.match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2,4})/))) {
+      var a = m[1], b = m[2], y = m[3].length === 2 ? '20' + m[3] : m[3];
+      var d = fmt === 'us' ? b : a, mo = fmt === 'us' ? a : b;
+      if (Number(mo) > 12 || Number(d) > 31) return '';
+      return y + '-' + ('0' + mo).slice(-2) + '-' + ('0' + d).slice(-2);
+    }
+    return '';
+  }
+  window.booksImportFile = function (ev) {
+    var f = ev.target.files && ev.target.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      var text = new TextDecoder('utf-8').decode(r.result);
+      if (text.indexOf('�') >= 0) text = new TextDecoder('windows-1252').decode(r.result);
+      var rows = parseCSV(text);
+      if (rows.length < 2) { toast('Die Datei enthält keine auswertbaren Zeilen.', 'amber'); return; }
+      var hi = -1;
+      for (var ri = 0; ri < Math.min(rows.length, 40); ri++) {
+        var rr = rows[ri];
+        var hasD = rr.some(function (c) { return !!parseDate(c, 'eu'); });
+        var hasN = rr.some(function (c) { var t = String(c).replace(/[€$\s]|EUR|USD/gi, ''); return /\d/.test(t) && /^[-+(]?[\d.,]+\)?-?$/.test(t) && !parseDate(c, 'eu'); });
+        if (hasD && hasN) { hi = ri - 1; break; }
+      }
+      if (hi < 0) {
+        var cnt = {}; rows.forEach(function (x) { cnt[x.length] = (cnt[x.length] || 0) + 1; });
+        var mode = Number(Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; })[0]);
+        hi = rows.findIndex(function (x) { return x.length === mode; });
+      }
+      var cols = rows[hi].length;
+      var head = rows[hi].map(function (h, i) { return (h || '').trim() || 'Spalte ' + (i + 1); });
+      IM = { name: f.name, head: head, data: rows.slice(hi + 1).filter(function (x) { return x.length === cols; }) };
+      $('bk-im-name').textContent = f.name + ' (' + IM.data.length + ' Zeilen)';
+      var opts = '<option value="-1">(keine)</option>' + head.map(function (h, i) { return '<option value="' + i + '">' + esc(h) + '</option>'; }).join('');
+      ['date', 't1', 't2', 'amt'].forEach(function (k) { $('bk-im-' + k).innerHTML = opts; });
+      var find = function (re) { var i = head.findIndex(function (h) { return re.test(h); }); return i; };
+      var di = find(/buchungstag|buchungsdatum|^date|datum/i); if (di < 0) di = find(/valuta|tag/i);
+      var ai = find(/^betrag|betrag \(|amount|net steam|net sales|revenue|umsatz|einnahmen/i); if (ai < 0) ai = find(/betrag|netto|total/i);
+      var t1 = find(/verwendungszweck|beschreibung|buchungstext|description|text|produkt|product/i);
+      var t2 = find(/empf|auftraggeber|name|zahlungspflicht|payee|partner/i); if (t2 === t1) t2 = -1;
+      $('bk-im-date').value = di; $('bk-im-amt').value = ai; $('bk-im-t1').value = t1; $('bk-im-t2').value = t2;
+      $('bk-im-map').classList.remove('hidden');
+      booksImportPreview();
+    };
+    r.readAsArrayBuffer(f);
+  };
+  function mapRows() {
+    if (!IM) return [];
+    var di = Number($('bk-im-date').value), ai = Number($('bk-im-amt').value), t1 = Number($('bk-im-t1').value), t2 = Number($('bk-im-t2').value);
+    var fac = Number($('bk-im-factor').value) || 1, fmt = $('bk-im-dfmt').value, src = $('bk-im-src').value, out = [];
+    IM.data.forEach(function (r) {
+      var date = di >= 0 ? parseDate(r[di], fmt) : '', amt = ai >= 0 ? parseNum(r[ai]) * fac : NaN;
+      if (!date || !isFinite(amt) || amt === 0) return;
+      var text = [t1 >= 0 ? r[t1] : '', t2 >= 0 ? r[t2] : ''].filter(function (x) { return x && x.trim(); }).join(' | ').replace(/\s+/g, ' ').trim() || (src === 'steam' ? 'Steam-Umsatz' : 'Bankbuchung');
+      var type = amt > 0 ? 'in' : 'out', cat = type === 'in' ? (src === 'steam' ? 'Umsatz Steam' : 'Umsatz Sonstige') : 'Sonstige Ausgaben';
+      for (var i = 0; i < RULES.length; i++) { if (RULES[i][2] === type && RULES[i][0].test(text)) { cat = RULES[i][1]; break; } }
+      var c = catInfo(cat), gross = Math.round(Math.abs(amt) * 100) / 100;
+      out.push({ id: uid(), date: date, text: text.slice(0, 140), type: type, cat: cat, proj: $('bk-im-proj').value, gross: gross, vat: c.noVat || B.settings.form === 'kleinunt' ? 0 : B.settings.defaultVat, src: src === 'steam' ? 'steam' : 'bank' });
+    });
+    return out;
+  }
+  function sig(e) { return e.date + '|' + e.type + '|' + e.gross.toFixed(2) + '|' + e.text.toLowerCase(); }
+  window.booksImportPreview = function () {
+    var box = $('bk-im-preview'); if (!IM) return;
+    var rows = mapRows(), have = {}; B.entries.forEach(function (e) { have[sig(e)] = 1; });
+    var fresh = rows.filter(function (e) { return !have[sig(e)]; }), dup = rows.length - fresh.length;
+    var sample = fresh.slice(0, 8).map(function (e) { return '<tr class="border-t border-borderline"><td class="px-2 py-1">' + e.date + '</td><td class="px-2 py-1 max-w-[260px] truncate">' + esc(e.text) + '</td><td class="px-2 py-1">' + esc(e.cat) + '</td><td class="px-2 py-1 text-right ' + (e.type === 'in' ? 'text-emerald-400' : 'text-amber-400') + '">' + (e.type === 'in' ? '+' : '−') + num(e.gross) + '</td></tr>'; }).join('');
+    box.innerHTML = '<div class="text-slate-300">' + rows.length + ' erkannt, <strong class="text-white">' + fresh.length + ' neu</strong>' + (dup ? ', ' + dup + ' schon vorhanden (werden übersprungen)' : '') + '.</div>' +
+      (sample ? '<div class="overflow-x-auto rounded border border-borderline"><table class="w-full text-slate-300"><tbody>' + sample + '</tbody></table></div>' : '<div class="text-amber-300">Keine Zeilen erkannt. Prüfe die Spaltenzuordnung und das Datumsformat.</div>') +
+      (fresh.length ? '<button type="button" onclick="booksImportCommit()" class="px-4 py-2 bg-emerald-400 hover:bg-emerald-300 text-void font-bold rounded cursor-pointer">' + fresh.length + ' Buchungen importieren</button><div class="text-slate-500">Kategorien und USt-Sätze rät das Programm anhand von Stichwörtern. Prüfe sie danach unter „Buchungen".</div>' : '');
+  };
+  window.booksImportCommit = function () {
+    var rows = mapRows(), have = {}; B.entries.forEach(function (e) { have[sig(e)] = 1; });
+    var fresh = rows.filter(function (e) { if (have[sig(e)]) return false; have[sig(e)] = 1; return true; });
+    B.entries = B.entries.concat(fresh); save();
+    var yrs = {}; fresh.forEach(function (e) { yrs[e.date.slice(0, 4)] = (yrs[e.date.slice(0, 4)] || 0) + 1; });
+    var top = Object.keys(yrs).sort(function (a, b) { return yrs[b] - yrs[a]; })[0];
+    if (top) B.settings.year = Number(top);
+    save(); IM = null; $('bk-im-map').classList.add('hidden'); $('bk-im-preview').innerHTML = ''; $('bk-im-name').textContent = ''; $('bk-im-file').value = '';
+    sfx('cash'); toast(fresh.length + ' Buchungen importiert.'); booksTab('bk'); if (typeof updateKPIs === 'function') updateKPIs();
+  };
+
+  /* ---------- Export ---------- */
+  function csvCell(v) { v = String(v == null ? '' : v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  function dl(name, rows) {
+    var blob = new Blob(['﻿' + rows.map(function (r) { return r.map(csvCell).join(';'); }).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 500);
+  }
+  var d2 = function (n) { return (Math.round(n * 100) / 100).toFixed(2).replace('.', ','); };
+  window.booksExportCSV = function (kind) {
+    var y = B.settings.year;
+    if (kind === 'entries') {
+      var rows = [['Datum', 'Beschreibung', 'Art', 'Kategorie', 'Projekt', 'Brutto', 'USt-Satz', 'USt-Betrag', 'Netto', 'Quelle']];
+      B.entries.filter(function (e) { return e.date && Number(e.date.slice(0, 4)) === y; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; }).forEach(function (e) {
+        var v = vatOf(e), n = netOf(e); rows.push([e.date, e.text, e.type === 'in' ? 'Einnahme' : 'Ausgabe', e.cat, e.proj || '', d2(e.gross), v, d2(e.gross - n), d2(n), e.src || 'manual']);
+      });
+      dl('buchungen-' + y + '.csv', rows);
+    } else if (kind === 'euer') {
+      var c = calc(y), r2 = [['Art', 'Kategorie', 'Netto ' + y]];
+      Object.keys(c.cats).sort().forEach(function (k) { var p = k.split('|'); r2.push([p[0] === 'in' ? 'Betriebseinnahme' : 'Betriebsausgabe', p.slice(1).join('|'), d2(c.cats[k])]); });
+      Object.keys(c.projs).sort().forEach(function (k) { r2.push(['Projekt', k || 'Allgemein', d2(c.projs[k].inc - c.projs[k].exp)]); });
+      r2.push(['', 'Einnahmen gesamt', d2(c.rev)], ['', 'Ausgaben gesamt', d2(c.exp)], ['', 'Gewinn', d2(c.profit)]);
+      dl('euer-' + y + '.csv', r2);
+    } else {
+      var cc = calc(y), r3 = [['Monat', 'Umsatz netto', 'USt vereinnahmt', 'Vorsteuer', 'Zahllast']];
+      cc.months.forEach(function (m, i) { r3.push([MONTHS[i] + ' ' + y, d2(m.inc), d2(m.vatIn), d2(m.vatOut), d2(m.vatIn - m.vatOut)]); });
+      r3.push(['Summe', d2(cc.rev), d2(cc.vatIn), d2(cc.vatOut), d2(cc.vatDue)]);
+      dl('ust-' + y + '.csv', r3);
+    }
+    toast('CSV-Datei erstellt.');
+  };
+
+  /* ---------- Schnittstellen zum Rest des Dashboards ---------- */
+  window.booksExport = function () { return JSON.parse(JSON.stringify(B)); };
+  window.booksImportData = function (d) {
+    if (!d || typeof d !== 'object') return;
+    B.settings = Object.assign({}, DEF, d.settings || {}); B.entries = Array.isArray(d.entries) ? d.entries : []; save(); render();
+  };
+  window.booksIncomeMonth = function () {
+    var now = new Date(), pre = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2), sum = 0, any = false;
+    B.entries.forEach(function (e) { if (e.date && e.date.slice(0, 7) === pre && e.type === 'in' && !catInfo(e.cat).excl) { sum += netOf(e); any = true; } });
+    return any ? Math.round(sum) : null;
+  };
+
+  /* ---------- Rollen (ohne echte Sicherheit) ---------- */
+  var ROLES = { admin: 'Admin', buchhaltung: 'Buchhaltung', betrachter: 'Betrachter' };
+  var R = { role: 'admin', pins: {} };
+  function loadRole() { try { var r = JSON.parse(localStorage.getItem(ROLE_KEY) || 'null'); if (r) { R.role = ROLES[r.role] ? r.role : 'admin'; R.pins = r.pins || {}; } } catch (e) {} }
+  function saveRole() { try { localStorage.setItem(ROLE_KEY, JSON.stringify(R)); } catch (e) {} }
+  function hash(s) {
+    if (window.crypto && crypto.subtle && window.TextEncoder) {
+      return crypto.subtle.digest('SHA-256', new TextEncoder().encode('polyduck:' + s)).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); });
+    }
+    var h = 5381; s = 'polyduck:' + s; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+    return Promise.resolve('d' + (h >>> 0).toString(16));
+  }
+  function locked(el) { return !el.closest('.viewer-ok, #settings-modal'); }
+  function applyLocks() {
+    var viewer = R.role === 'betrachter';
+    document.querySelectorAll('main button, main input, main select, main textarea, header button, #mobile-nav button, nav button').forEach(function (el) {
+      if (viewer && locked(el)) { el.setAttribute('inert', ''); el.classList.add('role-locked'); }
+      else if (el.classList.contains('role-locked')) { el.removeAttribute('inert'); el.classList.remove('role-locked'); }
+    });
+  }
+  function applyRole() {
+    document.body.dataset.role = R.role;
+    var ban = $('role-banner');
+    if (ban) {
+      ban.classList.toggle('hidden', R.role === 'admin');
+      ban.querySelector('[data-role-text]').textContent = R.role === 'betrachter' ? 'Du siehst das Dashboard als Betrachter (nur lesen).' : 'Du arbeitest in der Rolle Buchhaltung: Projekte, B2B und Mindmap sind ausgeblendet.';
+    }
+    document.querySelectorAll('[data-role-btn]').forEach(function (b) { b.classList.toggle('on', b.dataset.roleBtn === R.role); });
+    var info = $('role-pin-info');
+    if (info) info.textContent = Object.keys(R.pins).filter(function (k) { return R.pins[k]; }).map(function (k) { return ROLES[k]; }).join(', ') || 'keine';
+    applyLocks();
+  }
+  window.rolesSwitch = function (target) {
+    var pin = ($('role-pin') || {}).value || '';
+    function done() { R.role = target; saveRole(); if ($('role-pin')) $('role-pin').value = ''; applyRole(); sfx('pop'); toast('Rolle: ' + ROLES[target]); }
+    if (target === R.role) return;
+    if (R.pins[target]) { hash(pin).then(function (h) { if (h === R.pins[target]) done(); else toast('Falsche PIN für ' + ROLES[target] + '.', 'amber'); }); }
+    else done();
+  };
+  window.rolesSetPin = function (remove) {
+    if (R.role !== 'admin') { toast('Nur ein Admin kann PINs ändern.', 'amber'); return; }
+    var who = $('role-pin-for').value, pin = ($('role-pin-new').value || '').trim();
+    if (remove) { delete R.pins[who]; saveRole(); $('role-pin-new').value = ''; applyRole(); toast('PIN für ' + ROLES[who] + ' entfernt.', 'amber'); return; }
+    if (pin.length < 4) { toast('Die PIN braucht mindestens 4 Zeichen.', 'amber'); return; }
+    hash(pin).then(function (h) { R.pins[who] = h; saveRole(); $('role-pin-new').value = ''; applyRole(); toast('PIN für ' + ROLES[who] + ' gesetzt.'); });
+  };
+  window.rolesOpenSettings = function () { if (typeof openSettingsModal === 'function') openSettingsModal(); };
+
+  /* ---------- Start ---------- */
+  function init() {
+    load(); loadRole();
+    var d = $('bk-f-date'); if (d) d.value = new Date().toISOString().slice(0, 10);
+    booksFillCats(); booksTab('ov'); applyRole(); if (typeof updateKPIs === 'function') updateKPIs();
+    var main = document.querySelector('main'), t = null;
+    if (main && window.MutationObserver) new MutationObserver(function () { if (R.role !== 'betrachter') return; clearTimeout(t); t = setTimeout(applyLocks, 120); }).observe(main, { childList: true, subtree: true });
+    var lb = $('last-backup-label'); try { var ts = localStorage.getItem(BACKUP_KEY); if (lb) lb.textContent = ts ? 'Letztes Backup: ' + new Date(ts).toLocaleDateString('de-DE') : 'Noch kein Backup erstellt'; } catch (e) {}
+    setTimeout(function () {
+      try {
+        var has = (typeof projects !== 'undefined' && projects.length) || B.entries.length, ts2 = localStorage.getItem(BACKUP_KEY);
+        if (has && R.role !== 'betrachter' && (!ts2 || Date.now() - new Date(ts2).getTime() > 7 * 864e5)) toast('Backup-Erinnerung: Exportiere deine Daten unter Einstellungen als JSON. Sie liegen nur in diesem Browser.', 'amber');
+      } catch (e) {}
+    }, 3000);
+  }
+  if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', function () { setTimeout(init, 0); }); else setTimeout(init, 0);
+})();
+</script>
 </body>
 </html>
