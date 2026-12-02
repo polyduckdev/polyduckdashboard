@@ -1237,6 +1237,9 @@
           <span data-i18n="backupLabel" class="text-slate-400">DATENSICHERUNG &amp; EXPORT:</span>
           <span id="last-backup-label" class="basis-full text-[10px] text-slate-500"></span>
           <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="addStarterProjects(true)" class="px-3 py-1.5 bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 rounded-lg transition cursor-pointer" data-need="edit">
+              Orbis &amp; KI-Agent hinzufügen
+            </button>
             <button type="button" onclick="exportBackupJSON()" class="px-3 py-1.5 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 rounded-lg transition cursor-pointer">
               Export JSON Backup
             </button>
@@ -1841,6 +1844,50 @@
         if (elapsed < 1) requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
+    }
+
+
+    const STARTER_PROJECTS = [
+      {
+        id: 'orbis', name: 'Orbis (GeoGuessr-Spiel)', category: 'GAME // STEAM', status: 'In Progress',
+        repoUrl: 'https://github.com/SpellDevs/orbis', projectedRev: 0, actualRev: 0, roi: 0, hoursSpent: 0,
+        description: 'Kostenloses GeoGuessr-artiges Standortraten mit Mapillary-Bildern. Live: https://spelldevs.github.io/orbis/ - Ziel: Steam-Release.',
+        tasks: [
+          { id: 'ob-1', text: 'Web-Version live auf GitHub Pages', done: true },
+          { id: 'ob-2', text: 'Multiplayer: Räume mit 4-stelligem Code + Freundes-Challenges', done: false },
+          { id: 'ob-3', text: 'Profilseite mit Stats, Freunden und Rankings', done: false },
+          { id: 'ob-4', text: 'Steam-Version vorbereiten (Store-Seite, Bestenlisten)', done: false },
+          { id: 'ob-5', text: 'Monetarisierung festlegen (Gratis vs. Supporter-Pack)', done: false }
+        ]
+      },
+      {
+        id: 'ki-agent', name: 'KI-Agent (verdient eigenes Geld)', category: 'AI AGENT // AUTONOM', status: 'In Progress',
+        projectedRev: 0, actualRev: 0, roi: 0, hoursSpent: 0,
+        description: 'Autonomer KI-Agent mit eigenem Gehirn, der selbst Geld verdient und ausgibt (x402-Bezahl-API, Deal-Scout). Start ohne Eigenkapital, Phase 1 auf Testnet mit lokalem Brain auf dem PC.',
+        tasks: [
+          { id: 'ag-1', text: 'Phase 1: Testnet + lokales Brain auf dem PC aufsetzen', done: false },
+          { id: 'ag-2', text: 'Bezahlte API (x402) als erste Einnahmequelle bauen', done: false },
+          { id: 'ag-3', text: 'Deal-Scouting als zweite Quelle testen', done: false },
+          { id: 'ag-4', text: 'Bei Erfolg skalieren (Mainnet, Budget-Limits)', done: false }
+        ]
+      }
+    ];
+
+    function addStarterProjects(manual) {
+      let added = 0;
+      STARTER_PROJECTS.forEach(sp => {
+        if (!projects.some(p => p.id === sp.id)) { projects.push(JSON.parse(JSON.stringify(sp))); added++; }
+      });
+      if (added) { saveState(); renderAll(); }
+      if (manual) showToast(added ? added + ' Projekt(e) hinzugefügt.' : 'Beide Projekte sind schon da.', 'amber');
+      return added;
+    }
+    function seedStarterProjectsOnce() {
+      let done = false;
+      try { done = localStorage.getItem('polyduck_seed_v1') === '1'; } catch (e) {}
+      if (done) return;
+      addStarterProjects(false);
+      try { localStorage.setItem('polyduck_seed_v1', '1'); } catch (e) {}
     }
 
     function loadState() {
@@ -3322,6 +3369,7 @@ Polyduck Tech // KI-Implement-Werkbank`;
 
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
+      seedStarterProjectsOnce();
       loadMindmap();
       initChart();
       loadUiPrefs();
