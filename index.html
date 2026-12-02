@@ -145,6 +145,8 @@
        THEME ENGINE: 4 Themes x Dark/Light (CSS-Variablen, flach, kaum Glow)
        body[data-theme] + body[data-mode]
        ===================================================================== */
+    body[data-theme="duck-deep"][data-mode="dark"]{--bg:#02060e;--card:#050f1c;--inset:#030a14;--steel:#08182b;--line:#0f2a42;--text:#e4f7f8;--t2:#bfdfe4;--t3:#7fb0bd;--t4:#4f7f8f;--a1:#5ee7f0;--a1t:#8ff3f6;--a2:#2fb4cf;--a2t:#60cde0;--a3:#3b82d6;--a3t:#6ba3e6;--a4:#b6f0f2;--a4t:#d8f8f8;--on:#021018;--shadow:0 1px 2px rgba(0,0,0,.5);color-scheme:dark}
+    body[data-theme="duck-deep"][data-mode="light"]{--bg:#e9f5f7;--card:#ffffff;--inset:#f1f9fa;--steel:#dbeef2;--line:#bddde5;--text:#052233;--t2:#1c4455;--t3:#476a7a;--t4:#6f8f9c;--a1:#0891b2;--a1t:#0e7490;--a2:#0e7a96;--a2t:#0b6178;--a3:#1d56b3;--a3t:#164690;--a4:#2a9aa8;--a4t:#1f7d89;--on:#ffffff;--shadow:0 1px 3px rgba(15,23,42,.08),0 4px 12px -6px rgba(15,23,42,.10);color-scheme:light}
     body[data-theme="obsidian-neu"][data-mode="dark"]{--bg:#050b16;--card:#0a1424;--inset:#070f1d;--steel:#0e1b30;--line:#172740;--text:#e6f0fa;--t2:#c1d1e3;--t3:#8aa1bc;--t4:#5d7592;--a1:#38bdf8;--a1t:#5cc8f7;--a2:#2dd4bf;--a2t:#5eead4;--a3:#818cf8;--a3t:#a5b4fc;--a4:#22d3ee;--a4t:#67e8f9;--on:#04101f;--shadow:0 1px 2px rgba(0,0,0,.45);color-scheme:dark}
     body[data-theme="obsidian-neu"][data-mode="light"]{--bg:#edf3f9;--card:#ffffff;--inset:#f2f6fb;--steel:#e4edf6;--line:#cddbea;--text:#0b1f36;--t2:#27425f;--t3:#51688a;--t4:#7488a5;--a1:#0284c7;--a1t:#0369a1;--a2:#0d9488;--a2t:#0f766e;--a3:#4f46e5;--a3t:#4338ca;--a4:#0891b2;--a4t:#0e7490;--on:#ffffff;--shadow:0 1px 3px rgba(15,23,42,.08),0 4px 12px -6px rgba(15,23,42,.10);color-scheme:light}
     body[data-theme="nexus-tactical"][data-mode="dark"]{--bg:#08090c;--card:#0e1116;--inset:#0a0c10;--steel:#141820;--line:#1d232d;--text:#e2e8f0;--t2:#c3ccd8;--t3:#8c98a8;--t4:#5f6b7b;--a1:#34d399;--a1t:#4ade9e;--a2:#fbbf24;--a2t:#fcd34d;--a3:#a78bfa;--a3t:#c4b5fd;--a4:#22d3ee;--a4t:#67e8f9;--on:#04130c;--shadow:0 1px 2px rgba(0,0,0,.45);color-scheme:dark}
@@ -2546,7 +2548,7 @@ input::placeholder,textarea::placeholder{color:#9ca3af}
 </style>
 <!--TW-END-->
 </head>
-<body data-theme="obsidian-neu" data-mode="dark" class="min-h-screen font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+<body data-theme="duck-deep" data-mode="dark" class="min-h-screen font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed bottom-20 sm:bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-50 flex flex-col gap-2 sm:max-w-sm pointer-events-none"></div>
 
@@ -3374,6 +3376,15 @@ input::placeholder,textarea::placeholder{color:#9ca3af}
 
       <!-- 4 Themes, je Dark + Light -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <button type="button" onclick="applyTheme('duck-deep')" data-theme-card="duck-deep"
+          class="theme-option-card text-left p-4 rounded-2xl border border-borderline bg-void hover:border-slate-500 transition cursor-pointer space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-white">Polyduck Deep Duck</span>
+            <span class="theme-active-dot w-2.5 h-2.5 rounded-full bg-slate-600"></span>
+          </div>
+          <div class="flex items-center gap-1.5"><span class="w-5 h-5 rounded-md border border-borderline" style="background:#02060e"></span><span class="w-5 h-5 rounded-md border border-borderline" style="background:#050f1c"></span><span class="w-5 h-5 rounded-md border border-borderline" style="background:#5ee7f0"></span><span class="w-5 h-5 rounded-md border border-borderline" style="background:#2fb4cf"></span><span class="w-5 h-5 rounded-md border border-borderline" style="background:#3b82d6"></span></div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">Tiefes Entenblau, fast schwarz, mit Cyan, Türkis und Eisweiß aus dem Logo.</p>
+        </button>
         <button type="button" onclick="applyTheme('obsidian-neu')" data-theme-card="obsidian-neu"
           class="theme-option-card text-left p-4 rounded-2xl border border-borderline bg-void hover:border-slate-500 transition cursor-pointer space-y-2">
           <div class="flex items-center justify-between">
@@ -4365,7 +4376,7 @@ input::placeholder,textarea::placeholder{color:#9ca3af}
     // =========================================================================
     // 2. UI THEME ENGINE & SETTINGS MODAL
     // =========================================================================
-    let currentTheme = 'obsidian-neu';
+    let currentTheme = 'duck-deep';
 
     function openSettingsModal() {
       updateThemeCardSelection();
@@ -4377,6 +4388,7 @@ input::placeholder,textarea::placeholder{color:#9ca3af}
     }
 
     const THEME_LABELS = {
+      'duck-deep': 'Polyduck Deep Duck',
       'obsidian-neu': 'Polyduck Circuit Blue',
       'nexus-tactical': 'Nexus Tactical',
       'indigo-executive': 'Indigo Executive',
@@ -4412,7 +4424,7 @@ input::placeholder,textarea::placeholder{color:#9ca3af}
 
     function applyTheme(themeName, silent = false) {
       if (themeName === 'executive-light') { themeName = 'indigo-executive'; currentMode = 'light'; }
-      if (!THEME_LABELS[themeName]) themeName = 'obsidian-neu';
+      if (!THEME_LABELS[themeName]) themeName = 'duck-deep';
       currentTheme = themeName;
       document.body.dataset.theme = themeName;
       document.body.dataset.mode = currentMode;
@@ -4446,12 +4458,18 @@ input::placeholder,textarea::placeholder{color:#9ca3af}
     }
 
     function loadSavedTheme() {
-      let theme = 'obsidian-neu';
+      let theme = 'duck-deep';
       try {
         const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
         const savedMode = localStorage.getItem(MODE_STORAGE_KEY);
         if (savedTheme) theme = savedTheme;
         if (savedMode === 'light' || savedMode === 'dark') currentMode = savedMode;
+        // Einmalig: neues Enten-Theme (dunkel) als Standard, danach bleibt die eigene Wahl
+        if (localStorage.getItem('polyduck_duck_v1') !== '1') {
+          theme = 'duck-deep'; currentMode = 'dark';
+          localStorage.setItem('polyduck_duck_v1', '1');
+          localStorage.setItem(THEME_STORAGE_KEY, theme); localStorage.setItem(MODE_STORAGE_KEY, currentMode);
+        }
       } catch (e) {}
       applyTheme(theme, true);
     }
