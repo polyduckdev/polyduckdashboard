@@ -127,11 +127,9 @@
     }
 
     /* Mobile Touch & Viewport Hardening */
-    html, body {
-      max-width: 100%;
-      overflow-x: hidden;
-      -webkit-tap-highlight-color: transparent;
-    }
+    html { max-width: 100%; overflow-x: hidden; }
+    body { max-width: 100%; overflow-x: clip; }
+    html, body { -webkit-tap-highlight-color: transparent; }
     #mindmapCanvas {
       touch-action: none;
     }
@@ -283,6 +281,25 @@
     body[data-role="buchhaltung"] [data-hide-bh]{display:none!important}
     .role-locked{opacity:.6;cursor:not-allowed}
     kbd.ui-kbd{display:inline-block;min-width:20px;text-align:center;padding:1px 6px;border-radius:5px;background:var(--steel,#181d26);border:1px solid var(--line,#232a36);color:var(--text,#e2e8f0);font-family:'JetBrains Mono',monospace;font-size:11px}
+
+    /* UI-Feinschliff */
+    @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+    html { scroll-padding-top: 130px; }
+    @media (min-width: 768px) { html { scroll-padding-top: 118px; } }
+    :focus-visible { outline: 2px solid var(--a1, #5ee7f0); outline-offset: 2px; border-radius: 4px; }
+    .sn-link { white-space: nowrap; padding: 5px 11px; border-radius: 999px; border: 1px solid transparent; color: var(--t3, #8aa1bc); transition: color .15s, background .15s, border-color .15s; }
+    .sn-link:hover { color: var(--text, #e6f0fa); background: color-mix(in srgb, var(--a1, #38bdf8) 10%, transparent); }
+    .sn-link.on { color: var(--a1t, #5cc8f7); border-color: color-mix(in srgb, var(--a1, #38bdf8) 40%, transparent); background: color-mix(in srgb, var(--a1, #38bdf8) 14%, transparent); }
+    #to-top { position: fixed; right: 14px; bottom: 76px; z-index: 39; width: 40px; height: 40px; border-radius: 999px; display: none; align-items: center; justify-content: center; background: var(--card, #0a1424); color: var(--a1t, #5cc8f7); border: 1px solid var(--line, #172740); box-shadow: var(--shadow, none); cursor: pointer; }
+    #to-top.show { display: flex; }
+    @media (min-width: 640px) { #to-top { bottom: 20px; } }
+    @media (pointer: coarse) {
+      button, select, summary { min-height: 38px; }
+      input[type=checkbox], input[type=radio] { width: 20px !important; height: 20px !important; }
+      .lang-btn, #lang-btn-de, #lang-btn-en { min-width: 38px; }
+      .mobile-nav-link, nav[aria-label="Mobile Navigation"] button { min-height: 44px; }
+    }
+    @media (max-width: 639px) { main { padding-bottom: 96px; } }
   </style>
 <!--TW-START-->
 <style id="tailwind-compiled">
@@ -539,9 +556,6 @@ position: relative;
 }
 .static {
 position: static;
-}
-.sticky {
-position: sticky;
 }
 .inset-0 {
 inset: 0px;
@@ -2006,6 +2020,9 @@ display: inline-block;
 }
 }
 @media (width >= 40rem) {
+.sm\:sticky {
+position: sticky;
+}
 .sm\:right-5 {
 right: calc(var(--spacing) * 5);
 }
@@ -2177,6 +2194,9 @@ grid-column: span 4 / span 4;
 }
 .md\:col-span-9 {
 grid-column: span 9 / span 9;
+}
+.md\:flex {
+display: flex;
 }
 .md\:inline-flex {
 display: inline-flex;
@@ -2553,7 +2573,7 @@ input::placeholder,textarea::placeholder{color:#9ca3af}
   <div id="toast-container" class="fixed bottom-20 sm:bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-50 flex flex-col gap-2 sm:max-w-sm pointer-events-none"></div>
 
   <!-- Top Navigation / System Header -->
-  <header class="sticky top-0 z-40 bg-void/90 backdrop-blur-md border-b border-borderline px-3.5 sm:px-6 py-2.5 sm:py-3">
+  <header class="sm:sticky top-0 z-40 bg-void/90 backdrop-blur-md border-b border-borderline px-3.5 sm:px-6 py-2.5 sm:py-3">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
       <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 basis-56">
         <!-- Polyduck Tech Custom SVG Emblem -->
@@ -2603,6 +2623,15 @@ input::placeholder,textarea::placeholder{color:#9ca3af}
         </button>
       </div>
     </div>
+  <nav id="section-nav" aria-label="Bereiche" class="hidden md:flex gap-1 overflow-x-auto pt-2 mt-2 border-t border-borderline text-[11px] font-mono">
+    <a href="#sec-projects" data-hide-bh class="sn-link">Projekte</a>
+    <a href="#sec-finance" class="sn-link">Finanzen</a>
+    <a href="#b2b-pipeline-card" data-hide-bh class="sn-link">Pipeline</a>
+    <a href="#sec-finder" data-hide-bh class="sn-link">Kunden-Finder</a>
+    <a href="#sec-fern" data-hide-bh class="sn-link">Fernwartung</a>
+    <a href="#sec-books" class="sn-link">Buchhaltung</a>
+    <a href="#sec-mindmap" data-hide-bh class="sn-link">Mindmap</a>
+  </nav>
   </header>
 
   <main class="max-w-7xl mx-auto px-3.5 sm:px-6 py-5 sm:py-6 pb-24 sm:pb-8 space-y-5 sm:space-y-6">
@@ -3051,7 +3080,7 @@ input::placeholder,textarea::placeholder{color:#9ca3af}
       <div id="kf-keyhelp" class="hidden text-[11px] text-slate-400 leading-relaxed border border-borderline rounded p-2">Google kostet pro Anfrage (Website und Telefon zählen zur teureren Preisstufe, es gibt ein kostenloses Monatskontingent, aktuelle Preise bei Google prüfen). Lege in der Google Cloud Console ein Budget-Limit und ein Kontingent an und beschränke den Schlüssel auf die Places API. Ein unbeschränkter Schlüssel im Browser kann von anderen missbraucht werden: öffne das Dashboard nicht öffentlich mit Schlüssel. Eine einzelne Branche liefert bis zu 20 Treffer, „Mehr laden“ holt weitere (bis 60). Bei „Alle Branchen“ laufen 10 Suchen parallel (also 10 Anfragen pro Klick, bis zu 200 Treffer). „OSM + Google kombiniert“ mischt beide Quellen ohne Doppelte.</div>
       <div id="kf-status" class="text-xs text-slate-400 font-mono" role="status"></div>
       <div id="kf-results" class="space-y-2"></div>
-      <div class="flex flex-wrap gap-2 text-xs font-mono"><button type="button" onclick="kfExport()" class="px-3 py-1.5 bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 rounded cursor-pointer">Kontakte als CSV exportieren</button><button type="button" onclick="kfCopyMails()" class="px-3 py-1.5 bg-sky-500/15 text-sky-200 border border-sky-500/40 rounded cursor-pointer">E-Mails kopieren</button></div>
+      <div id="kf-actions" class="hidden flex-wrap gap-2 text-xs font-mono"><button type="button" onclick="kfExport()" class="px-3 py-1.5 bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 rounded cursor-pointer">Kontakte als CSV exportieren</button><button type="button" onclick="kfCopyMails()" class="px-3 py-1.5 bg-sky-500/15 text-sky-200 border border-sky-500/40 rounded cursor-pointer">E-Mails kopieren</button></div>
       <button type="button" id="kf-more" class="hidden px-3 py-1.5 text-xs font-mono bg-sky-500/15 text-sky-200 border border-sky-500/40 rounded cursor-pointer">Mehr laden</button>
       <p class="text-[10px] text-slate-500 leading-relaxed">Daten: © OpenStreetMap-Mitwirkende (ODbL), Suche über Nominatim und Overpass. Nicht jeder Betrieb ist eingetragen, und fehlt der Website-Eintrag, kann die Firma trotzdem eine Seite haben: vor dem Kontakt kurz bei Google Maps gegenprüfen. Ob eine Website KI nutzt, lässt sich aus dem Browser nicht automatisch lesen, dafür gibt es die Prüfliste je Treffer. Hinweis: Kaltakquise per E-Mail oder Telefon ist in Deutschland nur eingeschränkt erlaubt (UWG §7); ein Brief oder ein persönlicher Besuch ist am sichersten.</p>
     </section>
@@ -3232,14 +3261,14 @@ input::placeholder,textarea::placeholder{color:#9ca3af}
     <button type="button" data-need="admin" onclick="playUiSound('pop'); openNewProjectModal()" class="flex flex-col items-center justify-center -mt-4 w-12 h-12 rounded-full bg-gradient-to-r from-cyan-400 to-emerald-400 text-[#04101f] font-bold shadow-[0_0_18px_rgba(56,232,255,0.5)] cursor-pointer" aria-label="Neues Projekt">
       <span class="text-xl leading-none">+</span>
     </button>
-    <a href="#sec-mindmap" onclick="playUiSound('tap')" class="mobile-nav-link flex flex-col items-center gap-0.5 py-1.5 px-3 text-slate-300 hover:text-cyan-300 transition">
+    <a href="#sec-finder" data-hide-bh onclick="playUiSound('tap')" class="mobile-nav-link flex flex-col items-center gap-0.5 py-1.5 px-3 text-slate-300 hover:text-cyan-300 transition">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-      <span>Mindmap</span>
+      <span>Kunden</span>
     </a>
-    <button type="button" data-need="admin" onclick="playUiSound('tap'); openProposalModal()" class="flex flex-col items-center gap-0.5 py-1.5 px-3 text-amber-300 cursor-pointer">
+    <a href="#sec-books" onclick="playUiSound('tap')" class="mobile-nav-link flex flex-col items-center gap-0.5 py-1.5 px-3 text-amber-300 transition">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-      <span>Angebot</span>
-    </button>
+      <span>Buchhaltung</span>
+    </a>
   </nav>
 
   <!-- MODAL: EDIT PROJECT METRICS & TASKS -->
@@ -4771,10 +4800,10 @@ input::placeholder,textarea::placeholder{color:#9ca3af}
           </div>
 
           <div class="pt-3 border-t border-borderline space-y-2">
-            <form onsubmit="addQuickTask(event, '${proj.id}')" class="flex gap-1.5">
+            <form onsubmit="addQuickTask(event, '${proj.id}')" class="flex gap-1.5 min-w-0">
               <input id="quick-task-${proj.id}" type="text" placeholder="${t('addTaskPlaceholder')}"
-                class="flex-1 bg-void border border-borderline rounded px-2.5 py-1 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
-              <button type="submit" class="px-2.5 py-1 bg-steel hover:bg-slate-700 text-xs font-mono text-slate-200 rounded border border-borderline cursor-pointer">
+                class="flex-1 min-w-0 bg-void border border-borderline rounded px-2.5 py-1 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+              <button type="submit" class="shrink-0 px-2.5 py-1 bg-steel hover:bg-slate-700 text-xs font-mono text-slate-200 rounded border border-borderline cursor-pointer">
                 ${t('btnAddTask')}
               </button>
             </form>
@@ -5699,7 +5728,26 @@ Polyduck Tech // KI-Implement-Werkbank`;
       });
     });
   </script>
-<script id="finder-module">
+  <button type="button" id="to-top" aria-label="Nach oben" onclick="window.scrollTo({top:0})"><svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/></svg></button>
+  <script id="ui-polish">
+  (function () {
+    var links = [].slice.call(document.querySelectorAll('#section-nav .sn-link'));
+    var tt = document.getElementById('to-top');
+    function spy() {
+      var y = window.scrollY + 140, cur = null;
+      links.forEach(function (a) {
+        var el = document.querySelector(a.getAttribute('href'));
+        if (el && el.offsetParent !== null && el.getBoundingClientRect().top + window.scrollY <= y) cur = a;
+      });
+      links.forEach(function (a) { a.classList.toggle('on', a === cur); });
+      if (tt) tt.classList.toggle('show', window.scrollY > 700);
+    }
+    window.addEventListener('scroll', spy, { passive: true });
+    window.addEventListener('resize', spy);
+    spy();
+  })();
+  </script>
+  <script id="finder-module">
   (function () {
     'use strict';
     var KEY = 'polyduck_finder_v1';
@@ -5788,6 +5836,7 @@ Polyduck Tech // KI-Implement-Werkbank`;
       var f = $('kf-filter').value;
       var list = found.filter(function (r) { return f === 'all' || (f === 'none' ? !r.web : !!r.web); });
       list.sort(function (a, b) { return score(b) - score(a); });
+      var act = $('kf-actions'); if (act) { act.classList.toggle('hidden', !list.length); act.classList.toggle('flex', !!list.length); }
       if (!list.length) { box.innerHTML = ''; return; }
       box.innerHTML = list.slice(0, 100).map(function (r) {
         var ch = store.checks[r.id] || [];
